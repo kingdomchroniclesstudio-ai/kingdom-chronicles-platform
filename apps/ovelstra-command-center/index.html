@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101d2e">
+<meta name="description" content="Ovelstra Business Studio Command Center">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Ovelstra | Command Center</title>
+<style>
+:root{--navy:#101d2e;--navy2:#172840;--ink:#18283c;--muted:#718096;--paper:#f4f7fb;--card:#fff;--line:#e4eaf1;--teal:#168b83;--teal2:#e5f5f3;--blue:#4778bb;--amber:#b7791f;--red:#c45454;--green:#23856d;--shadow:0 8px 28px rgba(25,46,70,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh;display:grid;grid-template-columns:245px minmax(0,1fr)}aside{background:var(--navy);color:#eaf1f8;padding:24px 16px;display:flex;flex-direction:column;gap:24px;position:sticky;top:0;height:100vh}.brand{display:flex;align-items:center;gap:12px;padding:3px 9px 22px;border-bottom:1px solid #293b52}.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#43b7a8,#246a82);display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;box-shadow:0 6px 18px #06111f66}.brand-name{font-size:17px;letter-spacing:1.4px;font-weight:800}.brand-sub{font-size:10px;color:#9fb1c5;letter-spacing:1.7px;margin-top:2px}.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.6px;color:#8195ad;padding:0 12px;margin:5px 0 8px}.nav{display:grid;gap:5px}.nav button{display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;color:#b9c7d7;text-align:left;padding:11px 12px;border-radius:10px;font-size:13px}.nav button:hover,.nav button.active{background:#21364e;color:#fff}.nav .ico{width:20px;text-align:center;font-size:16px}.aside-bottom{margin-top:auto;padding:13px 12px;border:1px solid #30445c;border-radius:12px;color:#aebed0;font-size:11px}.aside-bottom strong{display:block;color:#fff;font-size:12px;margin-bottom:4px}main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:5}.crumb{font-size:12px;color:var(--muted)}.crumb strong{color:var(--ink);font-weight:650}.top-right{display:flex;gap:9px;align-items:center}.pill{border-radius:99px;padding:6px 10px;font-size:10px;font-weight:700;background:#eff4f8;color:#52657b}.pill.ok{background:var(--teal2);color:#13776f}.avatar{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#e9eef5;color:#304963;font-weight:750}.content{padding:30px 34px 55px;max-width:1500px;margin:auto}.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:23px}.eyebrow{color:var(--teal);font-weight:750;text-transform:uppercase;font-size:10px;letter-spacing:1.6px;margin-bottom:7px}.page-head h1{font-size:26px;line-height:1.18;margin:0 0 7px;letter-spacing:-.6px}.page-head p{margin:0;color:var(--muted);max-width:680px}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#fff;color:#31465d;border-radius:9px;padding:9px 13px;font-size:12px;font-weight:700;box-shadow:0 1px 2px #10243b0a}.btn:hover{border-color:#b8c7d5}.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}.btn.teal{background:var(--teal);border-color:var(--teal);color:#fff}.btn.small{padding:6px 9px;font-size:11px}.alert{display:flex;gap:10px;align-items:flex-start;padding:13px 15px;border:1px solid #e6d8b7;background:#fff9ec;border-radius:12px;color:#765a24;font-size:12px;margin-bottom:20px}.alert strong{display:block;color:#5f4719;margin-bottom:3px}.alert.blue{border-color:#d5e3ef;background:#f1f7fc;color:#42617c}.alert.green{border-color:#cfe8e1;background:#f1faf7;color:#276b5d}.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px 18px;box-shadow:var(--shadow)}.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px}.stat-icon{width:30px;height:30px;background:#edf4f7;border-radius:9px;display:grid;place-items:center;color:#2c6d76;font-size:15px}.stat-value{font-weight:800;font-size:27px;letter-spacing:-.8px;margin:12px 0 3px}.stat-foot{font-size:10px;color:#8b99a8}.two{grid-template-columns:1.4fr 1fr}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.panel-head h3{font-size:14px;margin:0}.panel-head span{font-size:10px;color:var(--muted)}.pipeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.pipe{background:#f6f8fb;border:1px solid #edf0f4;border-radius:10px;padding:12px 10px}.pipe b{font-size:21px;display:block}.pipe small{color:var(--muted);font-size:10px}.rows{display:grid;gap:0}.rowitem{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #eef1f5}.rowitem:last-child{border-bottom:0}.rowitem b{font-size:12px}.rowitem small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.tag{display:inline-flex;align-items:center;white-space:nowrap;border-radius:99px;background:#edf2f7;color:#53667b;padding:4px 8px;font-size:10px;font-weight:700}.tag.green{background:#e7f5ef;color:#20775e}.tag.amber{background:#fff4df;color:#94631d}.tag.red{background:#fceeee;color:#a84747}.tag.blue{background:#eaf2fb;color:#3e6698}.section{display:none}.section.active{display:block}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;white-space:nowrap}th{background:#f7f9fc;color:#718096;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.7px;padding:12px 13px}td{padding:12px 13px;border-top:1px solid #edf1f5;font-size:12px;vertical-align:middle}td strong{font-size:12px}td small{display:block;color:var(--muted);font-size:10px;margin-top:3px}a{color:#246f91;text-decoration:none}a:hover{text-decoration:underline}.muted{color:var(--muted)}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:grid;gap:5px}.field label{font-size:11px;color:#586b80;font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid #dce4ec;border-radius:8px;padding:9px 10px;background:#fff;color:#273a4f;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:#69aaa4;box-shadow:0 0 0 3px #168b8319}.field textarea{min-height:70px;resize:vertical}.form-actions{display:flex;gap:8px;align-items:center;margin-top:12px}.form-panel{margin-bottom:17px;display:none}.form-panel.open{display:block}.service{padding:17px;border-radius:12px;background:#fbfcfe;border:1px solid var(--line)}.service h3{font-size:14px;margin:0 0 7px}.price{font-size:25px;font-weight:800;color:#172b40;margin:12px 0 5px}.service p{font-size:11px;color:var(--muted);margin:0}.list-plain{padding-left:17px;margin:10px 0 0;color:#64758a;font-size:11px}.empty{padding:24px;text-align:center;color:var(--muted);font-size:12px}.balance-card{background:linear-gradient(135deg,#14243a,#1c4053);color:#fff;border-radius:14px;padding:18px}.balance-card .k{font-size:11px;color:#b6cad6}.balance-card .amt{font-size:27px;font-weight:800;margin:7px 0}.balance-card small{color:#b7c8d2;font-size:10px}.footer-note{font-size:10px;color:var(--muted);margin-top:20px}.mobile-head{display:none}.hidden{display:none!important}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.content{padding:24px}.topbar{padding:0 24px}}
+@media(max-width:700px){.shell{display:block}aside{height:auto;position:relative;padding:12px;gap:10px}.brand{padding:0 5px 10px;border:0}.nav-label,.aside-bottom{display:none}.nav{display:flex;overflow:auto;padding-bottom:2px}.nav button{width:auto;min-width:max-content;padding:9px 10px}.nav button .ico{display:none}.topbar{height:54px;padding:0 16px}.content{padding:20px 15px 42px}.page-head{display:block}.page-head .actions{margin-top:14px}.page-head h1{font-size:23px}.stats{gap:10px}.stat{padding:13px}.stat-value{font-size:23px}.stat-foot{font-size:9px}.pipeline{grid-template-columns:repeat(3,1fr)}.three{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.top-right .pill{display:none}.panel{padding:14px}.mobile-head{display:block}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+  <div class="brand"><div class="brand-mark">O</div><div><div class="brand-name">OVELSTRA</div><div class="brand-sub">BUSINESS STUDIO</div></div></div>
+  <div><div class="nav-label">Workspace</div><nav class="nav" id="nav">
+    <button class="active" data-page="overview"><span class="ico">▦</span>Overview</button>
+    <button data-page="leads"><span class="ico">◎</span>Leads</button>
+    <button data-page="outreach"><span class="ico">➤</span>Outreach</button>
+    <button data-page="projects"><span class="ico">▤</span>Projects</button>
+    <button data-page="finance"><span class="ico">◈</span>Finance</button>
+    <button data-page="services"><span class="ico">◇</span>Services</button>
+    <button data-page="approvals"><span class="ico">✓</span>Approvals</button>
+  </nav></div>
+  <div class="aside-bottom"><strong>Founder workspace</strong>Private records stay in this browser. Export a backup regularly.</div>
+</aside>
+<main>
+<header class="topbar"><div class="crumb">OVELSTRA <span class="muted">/</span> <strong id="crumb">Overview</strong></div><div class="top-right"><span class="pill ok">LOCAL WORKSPACE</span><span class="pill">V1 · 04 DEC 2026</span><div class="avatar">F</div></div></header>
+<div class="content">
+<section id="page-overview" class="section active">
+  <div class="page-head"><div><div class="eyebrow">Business operations</div><h1>Good day. Welcome to Ovelstra.</h1><p>Your business at a glance: prospects, client work, money received and next actions.</p></div><div class="actions"><button class="btn" onclick="exportBackup()">↓ Backup data</button><button class="btn primary" onclick="showPage('leads');toggleForm('lead-form')">＋ Add prospect</button></div></div>
+  <div class="alert blue"><div>ⓘ</div><div><strong>Important: this is your browser-based workspace.</strong>Your records are saved in this browser on this device only. They are not yet synced to Apollo, Payoneer, Gmail or other devices. Use Backup Data regularly. Do not store passwords, OTPs or full bank/card details here.</div></div>
+  <div class="grid stats">
+    <div class="stat"><div class="stat-top">Prospects in pipeline <span class="stat-icon">◎</span></div><div class="stat-value" id="k-leads">0</div><div class="stat-foot">Companies recorded</div></div>
+    <div class="stat"><div class="stat-top">Outreach sent <span class="stat-icon">➤</span></div><div class="stat-value" id="k-sent">0</div><div class="stat-foot">Only messages marked sent</div></div>
+    <div class="stat"><div class="stat-top">Active projects <span class="stat-icon">▤</span></div><div class="stat-value" id="k-projects">0</div><div class="stat-foot">Jobs in progress</div></div>
+    <div class="stat"><div class="stat-top">Recorded funds received <span class="stat-icon">$</span></div><div class="stat-value" id="k-revenue">$0.00</div><div class="stat-foot">Gross receipts · USD equivalent not combined</div></div>
+  </div>
+  <div class="grid two">
+    <div class="panel"><div class="panel-head"><h3>Sales pipeline</h3><span>Current prospect stages</span></div><div class="pipeline" id="pipeline"></div><div class="footer-note">Update a prospect's stage in the Leads section. A prospect is not a customer until a paid job is confirmed.</div></div>
+    <div class="panel"><div class="panel-head"><h3>Funds by currency</h3><span>Calculated from entries</span></div><div id="balance-summary"></div><div class="footer-note">These are ledger calculations, not a live connection to your payment provider.</div></div>
+  </div>
+  <div class="grid two" style="margin-top:16px">
+    <div class="panel"><div class="panel-head"><h3>Latest prospect activity</h3><button class="btn small" onclick="showPage('leads')">View all</button></div><div class="rows" id="latest-leads"></div></div>
+    <div class="panel"><div class="panel-head"><h3>Management priorities</h3><span>Next actions</span></div><div class="rows">
+      <div class="rowitem"><div><b>Confirm payment account</b><small>Apply for Payoneer and check payment-request eligibility</small></div><span class="tag amber">Pending</span></div>
+      <div class="rowitem"><div><b>Founder UBA visit</b><small>Open the planned UBA account on Monday</small></div><span class="tag blue">Planned</span></div>
+      <div class="rowitem"><div><b>Review outreach drafts</b><small>Four prospect emails are prepared in Gmail</small></div><span class="tag amber">Approval</span></div>
+      <div class="rowitem"><div><b>Brand clearance</b><small>Ovelstra remains subject to CAC and trademark checks</small></div><span class="tag amber">Pending</span></div>
+    </div></div>
+  </div>
+</section>
+
+<section id="page-leads" class="section">
+ <div class="page-head"><div><div class="eyebrow">Sales development</div><h1>Lead management</h1><p>Record prospects, their public contact routes, evidence and progress. New records are stored in this browser.</p></div><div class="actions"><button class="btn" onclick="exportLeads()">↓ Export leads</button><button class="btn primary" onclick="toggleForm('lead-form')">＋ Add prospect</button></div></div>
+ <div class="panel form-panel" id="lead-form"><div class="panel-head"><h3>Add a prospect</h3><button class="btn small" onclick="toggleForm('lead-form')">Close</button></div><form id="lead-add" class="form-grid">
+ <div class="field"><label>Company name *</label><input name="company" required></div><div class="field"><label>City / State</label><input name="location"></div>
+ <div class="field"><label>Website</label><input name="website" placeholder="https://"></div><div class="field"><label>Public email or contact route</label><input name="contact"></div>
+ <div class="field"><label>Phone</label><input name="phone"></div><div class="field"><label>Lead stage</label><select name="stage"><option>New</option><option>Researching</option><option>Draft prepared</option><option>Contacted</option><option>Replied</option><option>Qualified</option><option>Proposal sent</option><option>Won</option><option>Lost</option></select></div>
+ <div class="field" style="grid-column:1/-1"><label>Research note / source</label><textarea name="notes"></textarea></div>
+ <div class="form-actions" style="grid-column:1/-1"><button class="btn primary" type="submit">Save prospect</button></div>
+ </form></div>
+ <div class="panel"><div class="panel-head"><h3>Prospect register</h3><span id="lead-count">0 records</span></div><div class="table-wrap"><table><thead><tr><th>Company</th><th>Location</th><th>Contact route</th><th>Stage</th><th>Research / source</th><th></th></tr></thead><tbody id="lead-table"></tbody></table></div></div>
+</section>
+
+<section id="page-outreach" class="section">
+ <div class="page-head"><div><div class="eyebrow">Client communication</div><h1>Outreach tracker</h1><p>Track each approach. Drafts are saved in Gmail; nothing is sent automatically by this dashboard.</p></div><div class="actions"><button class="btn" onclick="window.open('https://mail.google.com/mail/u/0/#drafts','_blank')">Open Gmail drafts ↗</button></div></div>
+ <div class="alert"><div>✉</div><div><strong>Approval required before sending.</strong>Check the sender address and prospect details. Our current connected Gmail identity is not yet a dedicated Ovelstra business address.</div></div>
+ <div class="panel"><div class="panel-head"><h3>Prepared messages</h3><span>4 saved drafts · 0 sent</span></div><div class="table-wrap"><table><thead><tr><th>Company</th><th>Recipient</th><th>Message status</th><th>Next action</th></tr></thead><tbody id="outreach-table"></tbody></table></div></div>
+</section>
+
+<section id="page-projects" class="section">
+ <div class="page-head"><div><div class="eyebrow">Delivery operations</div><h1>Client projects</h1><p>Track confirmed paid work, due dates, documents, revisions and final delivery.</p></div><div class="actions"><button class="btn primary" onclick="toggleForm('project-form')">＋ Add project</button></div></div>
+ <div class="panel form-panel" id="project-form"><div class="panel-head"><h3>New client project</h3><button class="btn small" onclick="toggleForm('project-form')">Close</button></div><form id="project-add" class="form-grid">
+ <div class="field"><label>Client / company *</label><input name="client" required></div><div class="field"><label>Service</label><select name="service"><option>Capability Statement</option><option>Company Profile</option><option>Custom Client Proposal</option><option>Other</option></select></div>
+ <div class="field"><label>Agreed fee</label><input type="number" min="0" step=".01" name="fee"></div><div class="field"><label>Currency</label><select name="currency"><option>USD</option><option>GBP</option><option>EUR</option><option>CAD</option><option>AUD</option></select></div>
+ <div class="field"><label>Due date</label><input type="date" name="due"></div><div class="field"><label>Status</label><select name="status"><option>Awaiting payment</option><option>In progress</option><option>Quality review</option><option>Awaiting client review</option><option>Completed</option></select></div>
+ <div class="form-actions" style="grid-column:1/-1"><button class="btn primary" type="submit">Save project</button></div></form></div>
+ <div class="panel"><div class="panel-head"><h3>Project register</h3><span id="project-count">0 projects</span></div><div class="table-wrap"><table><thead><tr><th>Client</th><th>Service</th><th>Fee</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody id="project-table"></tbody></table></div></div>
+</section>
+
+<section id="page-finance" class="section">
+ <div class="page-head"><div><div class="eyebrow">Money and reconciliation</div><h1>Finance & payment records</h1><p>Record confirmed payments, fees, refunds and withdrawals. The ledger calculates what should remain in each currency.</p></div><div class="actions"><button class="btn" onclick="exportFinance()">↓ Export finance</button><button class="btn primary" onclick="toggleForm('payment-form')">＋ Record transaction</button></div></div>
+ <div class="alert blue"><div>ⓘ</div><div><strong>This is not a live Payoneer or Upwork balance.</strong>Enter a payment only after it appears as received in the provider account. Then record provider fees and withdrawals accurately. Never use a pending payment as available cash.</div></div>
+ <div class="panel form-panel" id="payment-form"><div class="panel-head"><h3>Record a transaction</h3><button class="btn small" onclick="toggleForm('payment-form')">Close</button></div><form id="payment-add" class="form-grid">
+ <div class="field"><label>Client / description *</label><input name="client" required></div><div class="field"><label>Transaction type</label><select name="type"><option value="received">Client payment received</option><option value="withdrawal">Withdrawal from provider</option><option value="refund">Refund to client</option><option value="expense">Business expense</option></select></div>
+ <div class="field"><label>Amount *</label><input name="amount" type="number" min=".01" step=".01" required></div><div class="field"><label>Currency</label><select name="currency"><option>USD</option><option>GBP</option><option>EUR</option><option>CAD</option><option>AUD</option><option>NGN</option></select></div>
+ <div class="field"><label>Provider / destination</label><select name="provider"><option>Payoneer</option><option>Upwork</option><option>Bank</option><option>Other</option></select></div><div class="field"><label>Provider fee (same currency)</label><input name="fee" type="number" min="0" step=".01" value="0"></div>
+ <div class="field"><label>Date received / paid</label><input name="date" type="date"></div><div class="field"><label>Reference (optional)</label><input name="reference" placeholder="Invoice or transaction reference"></div>
+ <div class="form-actions" style="grid-column:1/-1"><button class="btn primary" type="submit">Save transaction</button></div></form></div>
+ <div class="grid three" id="currency-balances" style="margin-bottom:16px"></div>
+ <div class="panel" style="margin-bottom:16px"><div class="panel-head"><h3>Provider balance snapshot</h3><span>Manual reconciliation</span></div><p class="muted" style="font-size:11px;margin-top:-6px">After logging into Payoneer or Upwork, copy the available balance shown by that provider here. This is a dated snapshot, not an automatic bank feed.</p><form id="snapshot-add" class="form-grid">
+ <div class="field"><label>Provider</label><select name="provider"><option>Payoneer</option><option>Upwork</option><option>UBA</option></select></div><div class="field"><label>Currency</label><select name="currency"><option>USD</option><option>GBP</option><option>EUR</option><option>NGN</option></select></div>
+ <div class="field"><label>Available balance shown in provider</label><input name="balance" type="number" min="0" step=".01" required></div><div class="field"><label>Date checked</label><input name="date" type="date" required></div>
+ <div class="form-actions" style="grid-column:1/-1"><button class="btn" type="submit">Save balance snapshot</button></div></form><div id="snapshots" class="rows" style="margin-top:10px"></div></div>
+ <div class="panel"><div class="panel-head"><h3>Transaction ledger</h3><span id="finance-count">0 transactions</span></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Client / description</th><th>Type</th><th>Provider</th><th>Gross</th><th>Fee</th><th>Net movement</th><th></th></tr></thead><tbody id="finance-table"></tbody></table></div></div>
+</section>
+
+<section id="page-services" class="section">
+ <div class="page-head"><div><div class="eyebrow">Commercial offering</div><h1>Services & pricing</h1><p>Introductory pilot prices. Confirm the scope and client-provided facts before issuing a quote.</p></div></div>
+ <div class="grid three">
+ <div class="service"><span class="tag">01 · Core service</span><h3 style="margin-top:12px">Capability Statement</h3><p>Concise company overview: services, differentiators, credentials and business contacts.</p><div class="price">$79</div><small class="muted">Introductory price · One revision</small><ul class="list-plain"><li>Client facts and credentials supplied</li><li>Designed for commercial presentation</li><li>PDF + editable source file</li></ul></div>
+ <div class="service"><span class="tag">02 · Core service</span><h3 style="margin-top:12px">Company Profile</h3><p>Professional 4–6-page profile explaining the business, services and approach.</p><div class="price">$129</div><small class="muted">Introductory price · One revision</small><ul class="list-plain"><li>Company background and service sections</li><li>Client-approved proof points only</li><li>PDF + editable source file</li></ul></div>
+ <div class="service"><span class="tag">03 · Core service</span><h3 style="margin-top:12px">Custom Client Proposal</h3><p>Tailored 5–8-page proposal prepared against a named client's brief.</p><div class="price">$199</div><small class="muted">Introductory price · One revision</small><ul class="list-plain"><li>Based on an actual client brief</li><li>No invented pricing or certifications</li><li>PDF + editable source file</li></ul></div>
+ </div>
+ <div class="alert" style="margin-top:16px"><div>!</div><div><strong>Scope boundary</strong>We do not provide legal advice, guarantee tender wins, invent references or credentials, or certify technical compliance. All client claims must be confirmed by the client.</div></div>
+</section>
+
+<section id="page-approvals" class="section">
+ <div class="page-head"><div><div class="eyebrow">Founder control</div><h1>Approvals & safeguards</h1><p>Keep external actions and important business decisions under founder control.</p></div></div>
+ <div class="grid two">
+ <div class="panel"><div class="panel-head"><h3>Waiting for approval</h3><span>Human decision required</span></div><div class="rows">
+ <div class="rowitem"><div><b>Send four prepared prospect emails</b><small>Review sender identity, wording and recipients first.</small></div><span class="tag amber">Not approved</span></div>
+ <div class="rowitem"><div><b>Finalise Ovelstra public branding</b><small>Subject to CAC name and trademark checks.</small></div><span class="tag amber">Pending</span></div>
+ <div class="rowitem"><div><b>Activate international payment collection</b><small>Wait for Payoneer eligibility and verification.</small></div><span class="tag amber">Pending</span></div>
+ </div></div>
+ <div class="panel"><div class="panel-head"><h3>Operating rules</h3></div><div class="rows">
+ <div class="rowitem"><div><b>Accuracy</b><small>Never invent client facts, testimonials, credentials or project history.</small></div></div>
+ <div class="rowitem"><div><b>Payment before production</b><small>Use funded platform milestones or agreed direct-payment terms.</small></div></div>
+ <div class="rowitem"><div><b>External actions</b><small>No outreach, quotations or final delivery without approval.</small></div></div>
+ <div class="rowitem"><div><b>Financial safety</b><small>Never store passwords, OTPs or card details in this dashboard.</small></div></div>
+ </div></div>
+ </div>
+ <div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Activity log</h3><button class="btn small" onclick="exportBackup()">Export backup</button></div><div class="rows" id="activity-log"></div></div>
+</section>
+<div class="footer-note">Ovelstra Business Studio · Working brand pending CAC and trademark clearance · V1 browser workspace · Do not enter sensitive login or banking credentials.</div>
+</div></main></div>
+<script>
+const KEY='ovelstra_cc_v1';
+const seed={
+ leads:[
+ {id:'l1',company:'Housekeeping 4U LLC',location:'Atlanta, Georgia',website:'https://www.housekeeping4u.com/',contact:'Housekeeping4UGeorgia@gmail.com',phone:'+1 770-686-7229',stage:'New',notes:'Owner-operated commercial cleaner, multiple commercial segments. Source: https://www.housekeeping4u.com/commercial-cleaning'},
+ {id:'l2',company:'Good Works Cleaning Service',location:'Charlotte, North Carolina',website:'https://www.goodworkscleaningsvcsnc.com/',contact:'Contact form',phone:'+1 704-778-1033',stage:'New',notes:'Commercial janitorial, floor care and wider property maintenance. Contact: https://www.goodworkscleaningsvcsnc.com/contact-us'},
+ {id:'l3',company:'JSM Commercial Services',location:'Apple Valley, Minnesota',website:'https://jsmcommercialservice.com/',contact:'sales@jsmcommercialservices.com',phone:'+1 651-447-8036',stage:'New',notes:'Publishes RFP, cleaning-scope and written proposal workflow. Source: https://jsmcommercialservice.com/quote/'},
+ {id:'l4',company:'Expo Cleaning & Maintenance Corporation',location:'New York / Jacksonville',website:'https://www.expoclean.com/',contact:'info@ExpoClean.com',phone:'+1 917-579-7874',stage:'New',notes:'Commercial janitorial, post-construction and event maintenance. Source: https://www.expoclean.com/contact'},
+ {id:'l5',company:'Caring Commercial Cleaning Inc.',location:'Houston, Texas',website:'https://caringtx.com/',contact:'gcastellon@caringtx.com',phone:'+1 281-738-3951',stage:'New',notes:'Documented Proof of Cleaning service and commercial facilities. Source: https://caringtx.com/proof-of-cleaning/'}
+ ],
+ outreach:[
+ {company:'Housekeeping 4U LLC',recipient:'Housekeeping4UGeorgia@gmail.com',status:'Draft prepared',url:'https://mail.google.com/mail/u/0/#drafts'},
+ {company:'JSM Commercial Services',recipient:'sales@jsmcommercialservices.com',status:'Draft prepared',url:'https://mail.google.com/mail/u/0/#drafts'},
+ {company:'Expo Cleaning & Maintenance Corporation',recipient:'info@ExpoClean.com',status:'Draft prepared',url:'https://mail.google.com/mail/u/0/#drafts'},
+ {company:'Caring Commercial Cleaning Inc.',recipient:'gcastellon@caringtx.com',status:'Draft prepared',url:'https://mail.google.com/mail/u/0/#drafts'}
+ ],
+ projects:[],finance:[],snapshots:[],
+ activity:[
+ {date:'2026-12-04',text:'Five prospect company records saved in Apollo and mirrored into this browser workspace.'},
+ {date:'2026-12-04',text:'Four personalised prospect emails prepared in Gmail drafts. No messages sent.'},
+ {date:'2026-12-04',text:'Command Center V1 launched as a local browser workspace. Payoneer account not yet verified.'}
+ ]
+};
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY)||'null')||seed}catch(e){db=seed}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function fmt(n){return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function money(n,c){return (c==='NGN'?'₦':c==='GBP'?'£':c==='EUR'?'€':c==='CAD'?'C$':c==='AUD'?'A$':'$')+fmt(n)}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function stageClass(s){return ['Won','Replied','Qualified'].includes(s)?'green':['Contacted','Proposal sent','Draft prepared'].includes(s)?'blue':['Lost'].includes(s)?'red':'amber'}
+function showPage(p){document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.getElementById('crumb').textContent=p.charAt(0).toUpperCase()+p.slice(1);window.scrollTo(0,0)}
+document.getElementById('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
+function toggleForm(id){document.getElementById(id).classList.toggle('open')}
+function balanceFor(currency){return db.finance.reduce((sum,t)=>{if(t.currency!==currency)return sum;let a=Number(t.amount||0),f=Number(t.fee||0);if(t.type==='received')return sum+a-f;if(t.type==='withdrawal'||t.type==='refund'||t.type==='expense')return sum-a;return sum},0)}
+function render(){
+ document.getElementById('k-leads').textContent=db.leads.length;
+ document.getElementById('k-sent').textContent=db.outreach.filter(x=>x.status==='Sent').length;
+ document.getElementById('k-projects').textContent=db.projects.filter(x=>!['Completed','Cancelled'].includes(x.status)).length;
+ const rev=db.finance.filter(x=>x.type==='received').reduce((s,x)=>s+Number(x.amount||0),0);
+ document.getElementById('k-revenue').textContent='$'+fmt(db.finance.filter(x=>x.type==='received'&&x.currency==='USD').reduce((s,x)=>s+Number(x.amount||0),0));
+ const stages=['New','Researching','Draft prepared','Contacted','Replied','Qualified','Proposal sent','Won','Lost'];
+ document.getElementById('pipeline').innerHTML=stages.slice(0,5).map(s=>'<div class="pipe"><b>'+db.leads.filter(x=>x.stage===s).length+'</b><small>'+s+'</small></div>').join('');
+ const currencies=[...new Set(['USD','GBP','EUR','NGN',...db.finance.map(x=>x.currency)])];
+ document.getElementById('balance-summary').innerHTML=currencies.filter(c=>db.finance.some(x=>x.currency===c)).map(c=>'<div class="rowitem"><b>'+c+'</b><strong>'+money(balanceFor(c),c)+'</strong></div>').join('')||'<div class="empty">No payment transactions recorded yet.</div>';
+ document.getElementById('latest-leads').innerHTML=db.leads.slice(-4).reverse().map(x=>'<div class="rowitem"><div><b>'+escapeHtml(x.company)+'</b><small>'+escapeHtml(x.location)+'</small></div><span class="tag '+stageClass(x.stage)+'">'+escapeHtml(x.stage)+'</span></div>').join('')||'<div class="empty">No prospects yet.</div>';
+ document.getElementById('lead-count').textContent=db.leads.length+' records';
+ document.getElementById('lead-table').innerHTML=db.leads.map(x=>'<tr><td><strong>'+escapeHtml(x.company)+'</strong><small><a href="'+escapeHtml(x.website)+'" target="_blank" rel="noopener">Official website ↗</a></small></td><td>'+escapeHtml(x.location)+'</td><td>'+escapeHtml(x.contact)+'<small>'+escapeHtml(x.phone)+'</small></td><td><select onchange="setLeadStage(\''+x.id+'\',this.value)">'+stages.map(s=>'<option '+(x.stage===s?'selected':'')+'>'+s+'</option>').join('')+'</select></td><td style="min-width:220px;white-space:normal">'+escapeHtml(x.notes)+'</td><td><button class="btn small" onclick="deleteItem(\'leads\',\''+x.id+'\')">Remove</button></td></tr>').join('')||'<tr><td colspan="6" class="empty">No prospects recorded.</td></tr>';
+ document.getElementById('outreach-table').innerHTML=db.outreach.map((x,i)=>'<tr><td><strong>'+escapeHtml(x.company)+'</strong></td><td>'+escapeHtml(x.recipient)+'</td><td><span class="tag '+(x.status==='Sent'?'green':'amber')+'">'+escapeHtml(x.status)+'</span></td><td><a target="_blank" rel="noopener" href="'+escapeHtml(x.url)+'">Open Gmail drafts ↗</a> <select onchange="setOutreach('+i+',this.value)"><option '+(x.status==='Draft prepared'?'selected':'')+'>Draft prepared</option><option '+(x.status==='Approved'?'selected':'')+'>Approved</option><option '+(x.status==='Sent'?'selected':'')+'>Sent</option><option '+(x.status==='Replied'?'selected':'')+'>Replied</option></select></td></tr>').join('');
+ document.getElementById('project-count').textContent=db.projects.length+' projects';
+ document.getElementById('project-table').innerHTML=db.projects.map(x=>'<tr><td><strong>'+escapeHtml(x.client)+'</strong></td><td>'+escapeHtml(x.service)+'</td><td>'+money(x.fee,x.currency)+'</td><td>'+escapeHtml(x.due||'—')+'</td><td><span class="tag '+(x.status==='Completed'?'green':'blue')+'">'+escapeHtml(x.status)+'</span></td><td><button class="btn small" onclick="deleteItem(\'projects\',\''+x.id+'\')">Remove</button></td></tr>').join('')||'<tr><td colspan="6" class="empty">No confirmed client projects yet.</td></tr>';
+ document.getElementById('finance-count').textContent=db.finance.length+' transactions';
+ document.getElementById('finance-table').innerHTML=db.finance.slice().reverse().map(x=>{let sign=x.type==='received'?'+':'−';let net=x.type==='received'?Number(x.amount)-Number(x.fee||0):-Number(x.amount);return '<tr><td>'+escapeHtml(x.date)+'</td><td><strong>'+escapeHtml(x.client)+'</strong><small>'+escapeHtml(x.reference||'')+'</small></td><td>'+escapeHtml(x.type)+'</td><td>'+escapeHtml(x.provider)+'</td><td>'+money(x.amount,x.currency)+'</td><td>'+money(x.fee||0,x.currency)+'</td><td><strong>'+sign+money(Math.abs(net),x.currency)+'</strong></td><td><button class="btn small" onclick="deleteItem(\'finance\',\''+x.id+'\')">Remove</button></td></tr>'}).join('')||'<tr><td colspan="8" class="empty">No transactions yet. Record payments only after confirmation in your payment provider.</td></tr>';
+ document.getElementById('currency-balances').innerHTML=currencies.map(c=>'<div class="balance-card"><div class="k">'+c+' · Calculated ledger balance</div><div class="amt">'+money(balanceFor(c),c)+'</div><small>Received less fees, withdrawals, refunds and expenses recorded here.</small></div>').join('');
+ document.getElementById('snapshots').innerHTML=db.snapshots.slice().reverse().map(x=>'<div class="rowitem"><div><b>'+escapeHtml(x.provider)+' · '+escapeHtml(x.currency)+'</b><small>Provider balance on '+escapeHtml(x.date)+'</small></div><strong>'+money(x.balance,x.currency)+'</strong></div>').join('')||'<div class="empty">No provider balance snapshots recorded.</div>';
+ document.getElementById('activity-log').innerHTML=db.activity.slice().reverse().map(x=>'<div class="rowitem"><div><b>'+escapeHtml(x.text)+'</b><small>'+escapeHtml(x.date)+'</small></div></div>').join('');
+}
+function setLeadStage(id,v){let x=db.leads.find(x=>x.id===id);if(x){x.stage=v;db.activity.push({date:new Date().toISOString().slice(0,10),text:'Updated '+x.company+' lead stage to '+v+'.'});persist()}}
+function setOutreach(i,v){db.outreach[i].status=v;db.activity.push({date:new Date().toISOString().slice(0,10),text:'Changed outreach status for '+db.outreach[i].company+' to '+v+'.'});persist()}
+function deleteItem(key,id){if(!confirm('Remove this record from this browser workspace?'))return;db[key]=db[key].filter(x=>x.id!==id);persist()}
+function uid(){return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+document.getElementById('lead-add').addEventListener('submit',e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));db.leads.push({...d,id:uid()});db.activity.push({date:new Date().toISOString().slice(0,10),text:'Added prospect '+d.company+'.'});e.target.reset();toggleForm('lead-form');persist()});
+document.getElementById('project-add').addEventListener('submit',e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));d.fee=Number(d.fee||0);db.projects.push({...d,id:uid()});db.activity.push({date:new Date().toISOString().slice(0,10),text:'Created client project for '+d.client+'.'});e.target.reset();toggleForm('project-form');persist()});
+document.getElementById('payment-add').addEventListener('submit',e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));d.amount=Number(d.amount);d.fee=Number(d.fee||0);if(d.type==='received'&&d.fee>d.amount){alert('The fee cannot be higher than the payment amount.');return}db.finance.push({...d,id:uid()});db.activity.push({date:d.date||new Date().toISOString().slice(0,10),text:'Recorded '+d.type+' for '+d.client+' ('+d.currency+' '+fmt(d.amount)+').'});e.target.reset();toggleForm('payment-form');persist()});
+document.getElementById('snapshot-add').addEventListener('submit',e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));d.balance=Number(d.balance);db.snapshots.push({...d,id:uid()});db.activity.push({date:d.date,text:'Reconciled '+d.provider+' '+d.currency+' provider balance snapshot.'});e.target.reset();persist()});
+function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type:type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
+function exportBackup(){download('Ovelstra_Command_Center_Backup_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(db,null,2),'application/json')}
+function exportLeads(){let cols=['company','location','website','contact','phone','stage','notes'];let csv=[cols.join(','),...db.leads.map(x=>cols.map(k=>'"'+String(x[k]||'').replace(/"/g,'""')+'"').join(','))].join('\n');download('Ovelstra_Leads.csv',csv,'text/csv')}
+function exportFinance(){let cols=['date','client','type','provider','currency','amount','fee','reference'];let csv=[cols.join(','),...db.finance.map(x=>cols.map(k=>'"'+String(x[k]||'').replace(/"/g,'""')+'"').join(','))].join('\n');download('Ovelstra_Finance.csv',csv,'text/csv')}
+function importBackup(input){let f=input.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.leads||!x.finance||!x.projects)throw new Error('Invalid backup');if(confirm('Replace this browser workspace with the selected backup?')){db=x;persist();alert('Backup restored.')}}catch(e){alert('Could not restore that backup file.')}};r.readAsText(f)}
+render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body></html>
