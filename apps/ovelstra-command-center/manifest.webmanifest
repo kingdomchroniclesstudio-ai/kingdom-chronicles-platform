@@ -1,0 +1,11 @@
+{
+  "name": "Ovelstra Business Studio Command Center",
+  "short_name": "Ovelstra",
+  "description": "Private browser-based business operations workspace.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#101d2e",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}
