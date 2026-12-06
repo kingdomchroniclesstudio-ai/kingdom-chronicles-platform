@@ -197,11 +197,12 @@ const seed={
  activity:[
  {date:'2026-12-04',text:'Five prospect company records saved in Apollo and mirrored into this browser workspace.'},
  {date:'2026-12-04',text:'Four personalised prospect emails prepared in Gmail drafts. No messages sent.'},
- {date:'2026-12-04',text:'Command Center V1 launched as a local browser workspace. Payoneer account not yet verified.'}
+ {date:'2026-12-04',text:'Command Center workspace launched. Raenest business-client payment eligibility still needs founder confirmation.'}
  ]
 };
 let db;
-try{db=JSON.parse(localStorage.getItem(KEY)||'null')||seed}catch(e){db=seed}\nif(!Array.isArray(db.paymentRequests))db.paymentRequests=[];
+try{db=JSON.parse(localStorage.getItem(KEY)||'null')||seed}catch(e){db=seed}
+if(!Array.isArray(db.paymentRequests))db.paymentRequests=[];
 const researchBatchDec06=[
  {id:'l6',company:'Executive Cleaning Corporation (ECC)',location:'Houston, Texas',website:'https://www.ecccusa.com/',contact:'estimates@ecccusa.com',phone:'+1 281-440-1765',stage:'Researching',notes:'Small HUB-certified, minority-owned commercial construction cleaning and janitorial business; founder/president Patricia Barajas. Potential fit: communicate construction-cleaning capability and structured service standards. Source: https://www.ecccusa.com/'},
  {id:'l7',company:'CG Maintenance LLC',location:'Colorado Springs / Denver, Colorado',website:'https://cgmaintenanceco.com/about',contact:'cgmaintenancellc@outlook.com',phone:'+1 719-505-0395',stage:'Researching',notes:'Commercial janitorial and managed-property maintenance; publishes written scopes and bid pricing, with certifications and insurance details supplied per bid. Potential fit: capability statement or client-specific bid support. Source: https://cgmaintenanceco.com/about'},
