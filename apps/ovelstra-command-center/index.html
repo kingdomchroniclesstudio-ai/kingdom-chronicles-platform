@@ -202,6 +202,18 @@ const seed={
 };
 let db;
 try{db=JSON.parse(localStorage.getItem(KEY)||'null')||seed}catch(e){db=seed}\nif(!Array.isArray(db.paymentRequests))db.paymentRequests=[];
+const researchBatchDec06=[
+ {id:'l6',company:'Executive Cleaning Corporation (ECC)',location:'Houston, Texas',website:'https://www.ecccusa.com/',contact:'estimates@ecccusa.com',phone:'+1 281-440-1765',stage:'Researching',notes:'Small HUB-certified, minority-owned commercial construction cleaning and janitorial business; founder/president Patricia Barajas. Potential fit: communicate construction-cleaning capability and structured service standards. Source: https://www.ecccusa.com/'},
+ {id:'l7',company:'CG Maintenance LLC',location:'Colorado Springs / Denver, Colorado',website:'https://cgmaintenanceco.com/about',contact:'cgmaintenancellc@outlook.com',phone:'+1 719-505-0395',stage:'Researching',notes:'Commercial janitorial and managed-property maintenance; publishes written scopes and bid pricing, with certifications and insurance details supplied per bid. Potential fit: capability statement or client-specific bid support. Source: https://cgmaintenanceco.com/about'},
+ {id:'l8',company:'CleanWise Solutions',location:'Alexandria, Virginia',website:'https://www.cleanwisesolutions.com/company-facts',contact:'info@cleanwisesolutions.com',phone:'+1 703-857-4303',stage:'Researching',notes:'Owner-operated commercial janitorial company founded 2020; about 12 team members; owner/CEO Trevor Mills; serves offices, medical, industrial and multi-tenant properties. Potential fit: company profile and tailored proposals for property managers. Source: https://www.cleanwisesolutions.com/company-facts'},
+ {id:'l9',company:'Spit Shine Cleaning Solutions LLC',location:'Dallas, Georgia',website:'https://spitshinecleanings.com/about',contact:'info@spitscs.com',phone:'+1 770-583-3111',stage:'Researching',notes:'Family-owned commercial and medical-office cleaning company serving Metro Atlanta; owners identified on company page as Eric and Stephanie Marchman. Potential fit: professional company profile and medical/commercial service capability statement. Source: https://spitshinecleanings.com/about'},
+ {id:'l10',company:'Simply Klean LLC',location:'Atlanta, Georgia',website:'https://www.simplyklean.net/index.html',contact:'greatservice@simplyklean.net',phone:'+1 470-580-3777',stage:'Researching',notes:'Family-owned Atlanta facility-services provider established 2012; nine service lines, written scopes of work, recurring contracts, and documentation/checklists. Potential fit: company profile or service-specific commercial proposal. Source: https://www.simplyklean.net/index.html'},
+ {id:'l11',company:'INGAL Services Inc.',location:'Tampa, Florida',website:'https://www.ingalservices.com/contact',contact:'ingalservicesinc@gmail.com',phone:'+1 689-766-2036',stage:'Researching',notes:'Family-owned commercial and residential janitorial provider serving Tampa Bay and Central Florida; published direct owner contacts Andres and Ingrid. Potential fit: company profile and commercial service proposal. Source: https://www.ingalservices.com/contact'}
+];
+for(const p of researchBatchDec06){
+ if(!db.leads.some(x=>(x.website||'').toLowerCase()===p.website.toLowerCase()||(x.company||'').toLowerCase()===p.company.toLowerCase())) db.leads.push(p);
+}
+
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
 function fmt(n){return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function money(n,c){return (c==='NGN'?'₦':c==='GBP'?'£':c==='EUR'?'€':c==='CAD'?'C$':c==='AUD'?'A$':'$')+fmt(n)}
