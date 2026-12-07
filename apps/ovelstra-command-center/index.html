@@ -269,6 +269,14 @@ for(const item of activityBatchDec07){
  if(!db.activity.some(x=>x.date===item.date&&x.text===item.text)) db.activity.push(item);
 }
 
+// Persist the one-time reconciliation into this browser's existing workspace.
+// This merges into the user's prior localStorage data; it does not clear site storage.
+try {
+ localStorage.setItem(KEY,JSON.stringify(db));
+} catch(e) {
+ console.error('Ovelstra activity update could not be saved to local storage. Export a backup and check browser storage space.',e);
+}
+
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
 function fmt(n){return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function money(n,c){return (c==='NGN'?'₦':c==='GBP'?'£':c==='EUR'?'€':c==='CAD'?'C$':c==='AUD'?'A$':'$')+fmt(n)}
