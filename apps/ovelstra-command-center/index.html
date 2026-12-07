@@ -62,7 +62,7 @@
   <div class="alert blue"><div>ⓘ</div><div><strong>Important: this is your browser-based workspace.</strong>Your records are saved in this browser on this device only. They are not yet synced to Apollo, Raenest, Gmail or other devices. Use Backup Data regularly. Do not store passwords, OTPs or full bank/card details here.</div></div>
   <div class="grid stats">
     <div class="stat"><div class="stat-top">Prospects in pipeline <span class="stat-icon">◎</span></div><div class="stat-value" id="k-leads">0</div><div class="stat-foot">Companies recorded</div></div>
-    <div class="stat"><div class="stat-top">Outreach sent <span class="stat-icon">➤</span></div><div class="stat-value" id="k-sent">0</div><div class="stat-foot">Only messages marked sent</div></div>
+    <div class="stat"><div class="stat-top">Outreach sent <span class="stat-icon">➤</span></div><div class="stat-value" id="k-sent">0</div><div class="stat-foot">No immediate bounce notice; inbox delivery not confirmed</div></div>
     <div class="stat"><div class="stat-top">Active projects <span class="stat-icon">▤</span></div><div class="stat-value" id="k-projects">0</div><div class="stat-foot">Jobs in progress</div></div>
     <div class="stat"><div class="stat-top">Recorded funds received <span class="stat-icon">$</span></div><div class="stat-value" id="k-revenue">$0.00</div><div class="stat-foot">Gross receipts · USD equivalent not combined</div></div>
   </div>
@@ -94,9 +94,9 @@
 </section>
 
 <section id="page-outreach" class="section">
- <div class="page-head"><div><div class="eyebrow">Client communication</div><h1>Outreach tracker</h1><p>Track each approach. Drafts are saved in Gmail; nothing is sent automatically by this dashboard.</p></div><div class="actions"><button class="btn" onclick="window.open('https://mail.google.com/mail/u/0/#drafts','_blank')">Open Gmail drafts ↗</button></div></div>
- <div class="alert"><div>✉</div><div><strong>Approval required before sending.</strong>Check the sender address and prospect details. Our current connected Gmail identity is not yet a dedicated Ovelstra business address.</div></div>
- <div class="panel"><div class="panel-head"><h3>Prepared messages</h3><span>4 saved drafts · 0 sent</span></div><div class="table-wrap"><table><thead><tr><th>Company</th><th>Recipient</th><th>Message status</th><th>Next action</th></tr></thead><tbody id="outreach-table"></tbody></table></div></div>
+ <div class="page-head"><div><div class="eyebrow">Client communication</div><h1>Outreach tracker</h1><p>Every attempt is logged here. Sent means Gmail accepted the message; no bounce notice is not proof of inbox delivery.</p></div><div class="actions"><button class="btn" onclick="window.open('https://mail.google.com/mail/?authuser=ovelstrabusiness@gmail.com#sent','_blank')">Open Ovelstra Sent mail ↗</button></div></div>
+ <div class="alert blue"><div>✉</div><div><strong>Dedicated Ovelstra Gmail account in use.</strong>Open each Gmail thread to review the message and any delivery-status notice. Replies and payments are recorded separately after confirmation.</div></div>
+ <div class="panel"><div class="panel-head"><h3>Outreach history</h3><span>9 messages · 7 with no immediate bounce notice · 2 bounced</span></div><div class="table-wrap"><table><thead><tr><th>Company</th><th>Recipient(s)</th><th>Message status</th><th>Gmail record / next action</th></tr></thead><tbody id="outreach-table"></tbody></table></div></div>
 </section>
 
 <section id="page-projects" class="section">
@@ -216,6 +216,58 @@ for(const p of researchBatchDec06){
  if(!db.leads.some(x=>(x.website||'').toLowerCase()===p.website.toLowerCase()||(x.company||'').toLowerCase()===p.company.toLowerCase())) db.leads.push(p);
 }
 
+// Apollo account list reconciliation — 25 companies saved as at 7 Dec 2026.
+// Unverified location/contact fields are deliberately left for follow-up in Apollo.
+const researchBatchDec07=[
+ {id:'l12',company:'Keepers Commercial Cleaning',location:'Arizona',website:'https://keeperscleanusa.com/',contact:'carlos@keeperscleanaz.com; marci@keeperscleanaz.com',stage:'Researching',notes:'Company and two decision-makers saved in Apollo. Not yet contacted. Public decision-maker email routes were researched separately.'},
+ {id:'l13',company:'The Cleaning Pros of America (TCP America)',location:'Sarasota / Manatee, Florida',website:'https://tcp-america.com/',contact:'alejandro@tcp-america.com',stage:'Contacted',notes:'President contact researched. Outreach sent 7 Dec 2026; no immediate bounce notice. Source: https://tcp-america.com/'},
+ {id:'l14',company:'Divine Cleaning & Janitorial LLC',location:'Baton Rouge / South Louisiana',website:'https://divinecleaningfacilities.com/',contact:'charlesetta@divinecleaningfacilities.com',stage:'Contacted',notes:'Founder contact researched. Outreach sent 7 Dec 2026; no immediate bounce notice. Source: https://divinecleaningfacilities.com/'},
+ {id:'l15',company:"Mely's Janitorial Services",location:'El Paso, Texas',website:'https://melysjanitorial.com/',contact:'info@melysjanitorial.com',stage:'Contacted',notes:'Public company inbox. Outreach sent 7 Dec 2026; no immediate bounce notice. Source: https://melysjanitorial.com/'},
+ {id:'l16',company:'CleanTex Commercial Cleaning Inc.',location:'See Apollo record',website:'https://cleantexusa.com/',contact:'info@cleantexusa.com',stage:'Researching',notes:'Company and general enquiry route saved in Apollo. Founder contact email not publicly verified in this batch; verify before direct outreach.'},
+ {id:'l17',company:'ATEB Cleaning Services LLC',location:'See Apollo record',website:'https://atebcleaning.com/',contact:'ateb@atebcontact.com',stage:'Researching',notes:'Company and general enquiry route saved in Apollo. Founder/COO direct email addresses not verified; office route only.'},
+ {id:'l18',company:'Clean King',location:'Elgin, Illinois',website:'https://cleankingjanitorial.com/',contact:'leandre@cleanking.org',stage:'Researching',notes:'Owner contact email returned 550 5.1.1 on 7 Dec 2026. Do not resend to this address; verify an alternate public route first.'},
+ {id:'l19',company:'SOTA Clean LLC',location:'Minnesota',website:'https://sotaclean.com/',contact:'robert@sotaclean.com; angela@sotaclean.com',stage:'Contacted',notes:'Outreach sent to both owner contacts in one message on 7 Dec 2026; no immediate bounce notice. Source: https://sotaclean.com/'},
+ {id:'l20',company:'Compton Services LLC',location:'See Apollo record',website:'https://comptonservices.com/',contact:'See Apollo record',stage:'Researching',notes:'Company account saved in Apollo. Validate location and public decision-maker contact before outreach.'},
+ {id:'l21',company:'Buffone Cleaning Services',location:'See Apollo record',website:'https://buffonecleaningservices.com/',contact:'See Apollo record',stage:'Researching',notes:'Company account saved in Apollo. Validate location and public decision-maker contact before outreach.'},
+ {id:'l22',company:'Commercial Maintenance Systems',location:'Minnesota (domain-level indication)',website:'https://mnmaintenancesystems.com/',contact:'See Apollo record',stage:'Researching',notes:'Company account saved in Apollo. Validate service area and public decision-maker contact before outreach.'},
+ {id:'l23',company:'SparkClean LLC',location:'See Apollo record',website:'https://sparkcleanusa.com/',contact:'See Apollo record',stage:'Researching',notes:'Company account saved in Apollo. Validate location and public decision-maker contact before outreach.'},
+ {id:'l24',company:'Eno Commercial Cleaning',location:'See Apollo record',website:'https://enocommercialcleaning.com/',contact:'See Apollo record',stage:'Researching',notes:'Company account saved in Apollo. Validate location and public decision-maker contact before outreach.'},
+ {id:'l25',company:'Northern Star Commercial Cleaning',location:'See Apollo record',website:'https://visitnorthern.com/',contact:'See Apollo record',stage:'Researching',notes:'Company account saved in Apollo. Validate correct company website, service area and decision-maker contact before outreach.'}
+];
+for(const p of researchBatchDec07){
+ if(!db.leads.some(x=>(x.company||'').toLowerCase()===p.company.toLowerCase()||(x.website||'').toLowerCase()===p.website.toLowerCase())) db.leads.push(p);
+}
+
+// Reconcile the two 7 Dec email batches. "Sent" is not the same as confirmed inbox delivery.
+const outreachBatchDec07=[
+ {company:'Housekeeping 4U LLC',recipient:'Housekeeping4UGeorgia@gmail.com',status:'Sent',url:'https://mail.google.com/mail/?authuser=ovelstrabusiness@gmail.com#all/thread-f:1883943876699521429',nextAction:'Await reply; no immediate bounce notice found.'},
+ {company:'JSM Commercial Services',recipient:'sales@jsmcommercialservices.com',status:'Bounced',url:'https://mail.google.com/mail/?authuser=ovelstrabusiness@gmail.com#all/thread-f:1883943878615797625',nextAction:'550 5.1.1 bounce. Verify the official alternative info@jsmcommercialservices.com before any resend.'},
+ {company:'Expo Cleaning & Maintenance Corporation',recipient:'info@expoclean.com',status:'Sent',url:'https://mail.google.com/mail/?authuser=ovelstrabusiness@gmail.com#all/thread-f:1883943880423908748',nextAction:'Await reply; no immediate bounce notice found.'},
+ {company:'Caring Commercial Cleaning Inc.',recipient:'gcastellon@caringtx.com',status:'Sent',url:'https://mail.google.com/mail/?authuser=ovelstrabusiness@gmail.com#all/thread-f:1883943882860141021',nextAction:'Await reply; no immediate bounce notice found.'},
+ {company:"Mely's Janitorial Services",recipient:'info@melysjanitorial.com',status:'Sent',url:'https://mail.google.com/mail/?authuser=ovelstrabusiness@gmail.com#all/thread-f:1883945465047267702',nextAction:'Await reply; no immediate bounce notice found.'},
+ {company:'Divine Cleaning & Janitorial LLC',recipient:'Charlesetta@divinecleaningfacilities.com',status:'Sent',url:'https://mail.google.com/mail/?authuser=ovelstrabusiness@gmail.com#all/thread-f:1883945467563685494',nextAction:'Await reply; no immediate bounce notice found.'},
+ {company:'Clean King',recipient:'leandre@cleanking.org',status:'Bounced',url:'https://mail.google.com/mail/?authuser=ovelstrabusiness@gmail.com#all/thread-f:1883945470407702375',nextAction:'550 5.1.1 bounce. Do not resend to this address; verify another official route.'},
+ {company:'TCP America',recipient:'Alejandro@tcp-america.com',status:'Sent',url:'https://mail.google.com/mail/?authuser=ovelstrabusiness@gmail.com#all/thread-f:1883945471939675948',nextAction:'Await reply; no immediate bounce notice found.'},
+ {company:'SOTA Clean LLC',recipient:'robert@sotaclean.com; angela@sotaclean.com',status:'Sent',url:'https://mail.google.com/mail/?authuser=ovelstrabusiness@gmail.com#all/thread-f:1883945474364091093',nextAction:'One message sent to both owner contacts; no immediate bounce notice found.'}
+];
+for(const item of outreachBatchDec07){
+ const existing=db.outreach.find(x=>(x.company||'').toLowerCase()===item.company.toLowerCase());
+ if(existing) Object.assign(existing,item);
+ else db.outreach.push(item);
+}
+
+// Dated operating log. The exact text check makes this migration safe to run repeatedly.
+const activityBatchDec07=[
+ {date:'2026-12-07',text:'Apollo pipeline reconciled: 25 company accounts and 14 decision-maker contact records are saved in Apollo.'},
+ {date:'2026-12-07',text:'First outreach batch: 4 messages attempted. Housekeeping 4U, Expo and Caring have no immediate bounce notice; JSM sales@ address bounced with 550 5.1.1.'},
+ {date:'2026-12-07',text:'Second outreach batch: 5 messages sent to 6 addresses. Mely’s, Divine, TCP America and SOTA have no immediate bounce notice; Clean King bounced with 550 5.1.1.'},
+ {date:'2026-12-07',text:'Total outreach today: 9 messages to 10 recipient addresses; 7 messages have no immediate bounce notice and 2 addresses bounced. No reply or payment has been confirmed in the Ovelstra inbox.'},
+ {date:'2026-12-07',text:'Four Apollo follow-up reminders created for 14 Dec 2026 at 9:00 AM Lagos. These are reminders only; they do not send emails automatically.'}
+];
+for(const item of activityBatchDec07){
+ if(!db.activity.some(x=>x.date===item.date&&x.text===item.text)) db.activity.push(item);
+}
+
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
 function fmt(n){return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function money(n,c){return (c==='NGN'?'₦':c==='GBP'?'£':c==='EUR'?'€':c==='CAD'?'C$':c==='AUD'?'A$':'$')+fmt(n)}
@@ -238,7 +290,7 @@ function render(){
  document.getElementById('latest-leads').innerHTML=db.leads.slice(-4).reverse().map(x=>'<div class="rowitem"><div><b>'+escapeHtml(x.company)+'</b><small>'+escapeHtml(x.location)+'</small></div><span class="tag '+stageClass(x.stage)+'">'+escapeHtml(x.stage)+'</span></div>').join('')||'<div class="empty">No prospects yet.</div>';
  document.getElementById('lead-count').textContent=db.leads.length+' records';
  document.getElementById('lead-table').innerHTML=db.leads.map(x=>'<tr><td><strong>'+escapeHtml(x.company)+'</strong><small><a href="'+escapeHtml(x.website)+'" target="_blank" rel="noopener">Official website ↗</a></small></td><td>'+escapeHtml(x.location)+'</td><td>'+escapeHtml(x.contact)+'<small>'+escapeHtml(x.phone)+'</small></td><td><select onchange="setLeadStage(\''+x.id+'\',this.value)">'+stages.map(s=>'<option '+(x.stage===s?'selected':'')+'>'+s+'</option>').join('')+'</select></td><td style="min-width:220px;white-space:normal">'+escapeHtml(x.notes)+'</td><td><button class="btn small" onclick="deleteItem(\'leads\',\''+x.id+'\')">Remove</button></td></tr>').join('')||'<tr><td colspan="6" class="empty">No prospects recorded.</td></tr>';
- document.getElementById('outreach-table').innerHTML=db.outreach.map((x,i)=>'<tr><td><strong>'+escapeHtml(x.company)+'</strong></td><td>'+escapeHtml(x.recipient)+'</td><td><span class="tag '+(x.status==='Sent'?'green':'amber')+'">'+escapeHtml(x.status)+'</span></td><td><a target="_blank" rel="noopener" href="'+escapeHtml(x.url)+'">Open Gmail drafts ↗</a> <select onchange="setOutreach('+i+',this.value)"><option '+(x.status==='Draft prepared'?'selected':'')+'>Draft prepared</option><option '+(x.status==='Approved'?'selected':'')+'>Approved</option><option '+(x.status==='Sent'?'selected':'')+'>Sent</option><option '+(x.status==='Replied'?'selected':'')+'>Replied</option></select></td></tr>').join('');
+ document.getElementById('outreach-table').innerHTML=db.outreach.map((x,i)=>'<tr><td><strong>'+escapeHtml(x.company)+'</strong></td><td>'+escapeHtml(x.recipient)+'</td><td><span class="tag '+(x.status==='Sent'?'green':x.status==='Bounced'?'red':'amber')+'">'+escapeHtml(x.status)+'</span></td><td><a target="_blank" rel="noopener" href="'+escapeHtml(x.url)+'">Open Gmail thread ↗</a><small>'+escapeHtml(x.nextAction||'')+'</small><select onchange="setOutreach('+i+',this.value)"><option '+(x.status==='Draft prepared'?'selected':'')+'>Draft prepared</option><option '+(x.status==='Approved'?'selected':'')+'>Approved</option><option '+(x.status==='Sent'?'selected':'')+'>Sent</option><option '+(x.status==='Bounced'?'selected':'')+'>Bounced</option><option '+(x.status==='Replied'?'selected':'')+'>Replied</option></select></td></tr>').join('');
  document.getElementById('project-count').textContent=db.projects.length+' projects';
  document.getElementById('project-table').innerHTML=db.projects.map(x=>'<tr><td><strong>'+escapeHtml(x.client)+'</strong></td><td>'+escapeHtml(x.service)+'</td><td>'+money(x.fee,x.currency)+'</td><td>'+escapeHtml(x.due||'—')+'</td><td><span class="tag '+(x.status==='Completed'?'green':'blue')+'">'+escapeHtml(x.status)+'</span></td><td><button class="btn small" onclick="deleteItem(\'projects\',\''+x.id+'\')">Remove</button></td></tr>').join('')||'<tr><td colspan="6" class="empty">No confirmed client projects yet.</td></tr>';
  document.getElementById('payment-request-count').textContent=db.paymentRequests.length+' requests';
