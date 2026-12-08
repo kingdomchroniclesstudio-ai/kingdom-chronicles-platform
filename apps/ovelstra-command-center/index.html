@@ -37,6 +37,40 @@
 .table-wrap{box-shadow:0 4px 18px rgba(25,46,70,.035)}th{background:#eef3fa}tr:hover td{background:#fafcff}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:#467bd1;box-shadow:0 0 0 3px #467bd11c}
 @media(max-width:700px){.stats .stat{min-height:104px}}
+
+/* V5 Business Pulse: animated, locally recorded operating signals */
+.pulse-module{--pulse-color:#467bd1;margin-top:18px;padding-top:17px;border-top:1px solid var(--line)}
+.pulse-module.trend-up{--pulse-color:#24886d}
+.pulse-module.trend-down{--pulse-color:#d56f68}
+.pulse-module.trend-steady{--pulse-color:#467bd1}
+.pulse-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.pulse-kicker{font-size:9px;letter-spacing:1.35px;font-weight:800;color:#168f88;margin-bottom:4px}
+.pulse-head h3{font-size:15px;margin:0;color:var(--ink)}
+.pulse-head p{font-size:10px;color:var(--muted);margin:4px 0 0}
+.pulse-local{font-size:9px;font-weight:800;letter-spacing:.6px;color:#317b71;background:#e8f6f2;border-radius:99px;padding:5px 8px;white-space:nowrap}
+.pulse-controls{display:flex;gap:7px;flex-wrap:wrap;margin:13px 0 12px}
+.pulse-controls select{min-width:0;max-width:100%;border:1px solid #dce4ec;border-radius:8px;background:#fff;color:#344a60;padding:7px 9px;font-size:10px;font-weight:650}
+.pulse-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f7f9fc;border:1px solid #edf1f5;border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.pulse-total span,.pulse-change span{display:block;font-size:8px;letter-spacing:.85px;font-weight:800;color:#8291a2}
+.pulse-total strong{display:block;font-size:20px;line-height:1.25;margin-top:2px;color:var(--ink);font-variant-numeric:tabular-nums}
+.pulse-change{text-align:right}
+.pulse-change strong{display:block;font-size:11px;margin-top:3px;color:var(--pulse-color);font-weight:800}
+.pulse-change small{display:block;color:#8a98a8;font-size:9px;margin-top:2px}
+.pulse-chart{width:100%;height:174px;display:block;overflow:visible}
+.pulse-chart .chart-grid{stroke:#e9eef4;stroke-width:1;stroke-dasharray:3 5}
+.pulse-chart .chart-axis{fill:#8795a5;font-size:10px;font-family:inherit}
+.pulse-chart .pulse-area{fill:url(#pulse-area-fill)}
+.pulse-chart .pulse-line{fill:none;stroke:var(--pulse-color);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1200;stroke-dashoffset:1200;animation:pulseLineDraw 1.25s cubic-bezier(.2,.7,.25,1) forwards}
+.pulse-chart .pulse-dot-halo{fill:var(--pulse-color);opacity:.15;animation:pulseHalo 1.8s ease-out infinite}
+.pulse-chart .pulse-dot{fill:var(--pulse-color);stroke:#fff;stroke-width:3}
+.pulse-legend{display:flex;gap:13px;flex-wrap:wrap;margin-top:2px}
+.pulse-legend span{font-size:9px;color:#728195;display:inline-flex;align-items:center;gap:5px}
+.pulse-legend i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.pulse-note{font-size:9px;color:#8794a3;line-height:1.45;margin-top:9px}
+@keyframes pulseLineDraw{to{stroke-dashoffset:0}}
+@keyframes pulseHalo{0%{r:5;opacity:.22}100%{r:13;opacity:0}}
+@media(prefers-reduced-motion:reduce){.pulse-chart .pulse-line,.pulse-chart .pulse-dot-halo{animation:none;stroke-dashoffset:0}}
+@media(max-width:700px){.pulse-controls select{flex:1 1 42%}.pulse-chart{height:155px}.pulse-summary{padding:9px}.pulse-total strong{font-size:18px}}
 </style>
 </head>
 <body>
@@ -55,7 +89,7 @@
   <div class="aside-bottom"><strong>Founder workspace</strong>Private records stay in this browser. Export a backup regularly.</div>
 </aside>
 <main>
-<header class="topbar"><div class="crumb">OVELSTRA <span class="muted">/</span> <strong id="crumb">Overview</strong></div><div class="top-right"><span class="pill ok">LOCAL WORKSPACE</span><span class="pill">V4 · 08 DEC 2026</span><div class="avatar">F</div></div></header>
+<header class="topbar"><div class="crumb">OVELSTRA <span class="muted">/</span> <strong id="crumb">Overview</strong></div><div class="top-right"><span class="pill ok">LOCAL WORKSPACE</span><span class="pill">V5 · 08 DEC 2026</span><div class="avatar">F</div></div></header>
 <div class="content">
 <section id="page-overview" class="section active">
   <div class="page-head"><div><div class="eyebrow">Business operations</div><h1>Good day. Welcome to Ovelstra.</h1><p>Your business at a glance: prospects, client work, money received and next actions.</p></div><div class="actions"><button class="btn" onclick="exportBackup()">↓ Backup data</button><button class="btn" onclick="document.getElementById('backup-input').click()">↑ Restore backup</button><input id="backup-input" type="file" accept="application/json,.json" class="hidden" onchange="importBackup(this)"><button class="btn primary" onclick="showPage('leads');toggleForm('lead-form')">＋ Add prospect</button></div></div>
@@ -71,7 +105,41 @@
     <div class="panel"><div class="panel-head"><h3>Funds by currency</h3><span>Calculated from entries</span></div><div id="balance-summary"></div><div class="footer-note">These are ledger calculations, not a live connection to your payment provider.</div></div>
   </div>
   <div class="grid two" style="margin-top:16px">
-    <div class="panel"><div class="panel-head"><h3>Latest prospect activity</h3><button class="btn small" onclick="showPage('leads')">View all</button></div><div class="rows" id="latest-leads"></div></div>
+    <div class="panel"><div class="panel-head"><h3>Latest prospect activity</h3><button class="btn small" onclick="showPage('leads')">View all</button></div><div class="rows" id="latest-leads"></div>
+      <div class="pulse-module trend-steady" id="business-pulse">
+        <div class="pulse-head">
+          <div><div class="pulse-kicker">OPERATING SIGNALS</div><h3>Business Pulse</h3><p>See how Ovelstra is moving, day by day</p></div>
+          <span class="pulse-local">LOCAL DATA</span>
+        </div>
+        <div class="pulse-controls">
+          <select id="pulse-metric" aria-label="Business Pulse metric" onchange="renderPulse()">
+            <option value="lead_added">Prospects added</option>
+            <option value="outreach_attempt">Outreach attempts</option>
+            <option value="client_reply">Client replies</option>
+            <option value="project_opened">Projects opened</option>
+            <option value="revenue_received">Revenue received</option>
+          </select>
+          <select id="pulse-period" aria-label="Chart period" onchange="renderPulse()">
+            <option value="week">This week · Mon–Sun</option>
+            <option value="month">This month</option>
+          </select>
+          <select id="pulse-currency" class="hidden" aria-label="Revenue currency" onchange="renderPulse()">
+            <option>USD</option><option>NGN</option><option>GBP</option><option>EUR</option><option>CAD</option><option>AUD</option>
+          </select>
+        </div>
+        <div class="pulse-summary">
+          <div class="pulse-total"><span id="pulse-total-label">PERIOD TOTAL</span><strong id="pulse-total">0</strong></div>
+          <div class="pulse-change"><span>CHANGE VS PREVIOUS DAY</span><strong id="pulse-change-value">→ No change</strong><small id="pulse-today-value">Today: 0</small></div>
+        </div>
+        <div id="pulse-chart" aria-live="polite"><div class="empty">Preparing business activity chart…</div></div>
+        <div class="pulse-legend">
+          <span><i style="background:#24886d"></i>Up from previous day</span>
+          <span><i style="background:#d56f68"></i>Down from previous day</span>
+          <span><i style="background:#467bd1"></i>No change</span>
+        </div>
+        <div class="pulse-note">Only dated records are plotted. Historical tracking begins 7 Dec 2026; earlier prospect dates are not guessed. The chart animates when saved records change, but it is not a live Gmail, Apollo or Raenest feed.</div>
+      </div>
+    </div>
     <div class="panel"><div class="panel-head"><h3>Management priorities</h3><span>Next actions</span></div><div class="rows">
       <div class="rowitem"><div><b>Use Raenest for approved client payments</b><small>Create a client-specific USD payment link only after the service, amount and account eligibility are checked; verify receipt before production</small></div><span class="tag blue">Payment workflow</span></div>
       <div class="rowitem"><div><b>Ovelstra business email</b><small>ovelstrabusiness@gmail.com is created and connected; HIS RISEN remains separate</small></div><span class="tag green">Complete</span></div>
@@ -179,7 +247,7 @@
  </div>
  <div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Activity log</h3><button class="btn small" onclick="exportBackup()">Export backup</button></div><div class="rows" id="activity-log"></div></div>
 </section>
-<div class="footer-note">Ovelstra Business Studio · Working brand pending CAC and trademark clearance · V4 browser workspace · No live sync to Gmail, Apollo or Raenest · Do not enter sensitive login or banking credentials.</div>
+<div class="footer-note">Ovelstra Business Studio · Working brand pending CAC and trademark clearance · V5 browser workspace · No live sync to Gmail, Apollo or Raenest · Do not enter sensitive login or banking credentials.</div>
 </div></main></div>
 <script>
 const KEY='ovelstra_cc_v1';
@@ -207,6 +275,18 @@ const seed={
 let db;
 try{db=JSON.parse(localStorage.getItem(KEY)||'null')||seed}catch(e){db=seed}
 if(!Array.isArray(db.paymentRequests))db.paymentRequests=[];
+function ensureAnalyticsEvents(target){
+ if(!Array.isArray(target.analyticsEvents))target.analyticsEvents=[];
+ const verified=[
+  {eventKey:'verified:outreach:2026-12-07',date:'2026-12-07',type:'outreach_attempt',count:9,detail:'Verified first outreach batch: 9 messages attempted; 7 had no immediate bounce notice and 2 bounced.'},
+  {eventKey:'verified:leads:2026-12-08',date:'2026-12-08',type:'lead_added',count:7,detail:'Seven verified research candidates added to the local pipeline.'}
+ ];
+ for(const event of verified){
+  if(!target.analyticsEvents.some(x=>x.eventKey===event.eventKey))target.analyticsEvents.push(event);
+ }
+}
+ensureAnalyticsEvents(db);
+const PULSE_TRACKING_START='2026-12-07';
 const researchBatchDec06=[
  {id:'l6',company:'Executive Cleaning Corporation (ECC)',location:'Houston, Texas',website:'https://www.ecccusa.com/',contact:'estimates@ecccusa.com',phone:'+1 281-440-1765',stage:'Researching',notes:'Small HUB-certified, minority-owned commercial construction cleaning and janitorial business; founder/president Patricia Barajas. Potential fit: communicate construction-cleaning capability and structured service standards. Source: https://www.ecccusa.com/'},
  {id:'l7',company:'CG Maintenance LLC',location:'Colorado Springs / Denver, Colorado',website:'https://cgmaintenanceco.com/about',contact:'cgmaintenancellc@outlook.com',phone:'+1 719-505-0395',stage:'Researching',notes:'Commercial janitorial and managed-property maintenance; publishes written scopes and bid pricing, with certifications and insurance details supplied per bid. Potential fit: capability statement or client-specific bid support. Source: https://cgmaintenanceco.com/about'},
@@ -326,6 +406,102 @@ try {
 }
 
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function todayLagos(){
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const part=type=>parts.find(x=>x.type===type)?.value||'00';
+ return part('year')+'-'+part('month')+'-'+part('day');
+}
+function shiftPulseDate(iso,days){
+ const p=iso.split('-').map(Number),d=new Date(Date.UTC(p[0],p[1]-1,p[2]));
+ d.setUTCDate(d.getUTCDate()+days);
+ return d.toISOString().slice(0,10);
+}
+function recordAnalytics(type,count,detail,eventKey){
+ if(!Array.isArray(db.analyticsEvents))db.analyticsEvents=[];
+ if(eventKey&&db.analyticsEvents.some(x=>x.eventKey===eventKey))return;
+ db.analyticsEvents.push({date:todayLagos(),type,count:Number(count||1),detail:detail||'',eventKey:eventKey||''});
+}
+function pulseFormat(value,metric,currency){
+ if(metric==='revenue_received')return money(value,currency||'USD');
+ return Math.round(value).toLocaleString('en-US');
+}
+function renderPulse(){
+ const module=document.getElementById('business-pulse');
+ const chart=document.getElementById('pulse-chart');
+ if(!module||!chart)return;
+ const metricEl=document.getElementById('pulse-metric'),periodEl=document.getElementById('pulse-period'),currencyEl=document.getElementById('pulse-currency');
+ const metric=metricEl?.value||'lead_added',period=periodEl?.value||'week',currency=currencyEl?.value||'USD';
+ if(currencyEl)currencyEl.classList.toggle('hidden',metric!=='revenue_received');
+ const today=todayLagos(),tp=today.split('-').map(Number),todayDate=new Date(Date.UTC(tp[0],tp[1]-1,tp[2]));
+ let start,end;
+ if(period==='month'){
+  start=new Date(Date.UTC(tp[0],tp[1]-1,1)).toISOString().slice(0,10);
+  end=new Date(Date.UTC(tp[0],tp[1],0)).toISOString().slice(0,10);
+ }else{
+  const offset=(todayDate.getUTCDay()+6)%7;
+  start=shiftPulseDate(today,-offset);
+  end=shiftPulseDate(start,6);
+ }
+ const days=[],startParts=start.split('-').map(Number),endParts=end.split('-').map(Number);
+ const totalDays=Math.round((Date.UTC(endParts[0],endParts[1]-1,endParts[2])-Date.UTC(startParts[0],startParts[1]-1,startParts[2]))/86400000)+1;
+ for(let i=0;i<totalDays;i++){
+  const date=shiftPulseDate(start,i);
+  let value=null;
+  if(date>=PULSE_TRACKING_START&&date<=today){
+   if(metric==='revenue_received'){
+    value=(db.finance||[]).filter(x=>x.type==='received'&&x.currency===currency&&x.date===date).reduce((sum,x)=>sum+Number(x.amount||0),0);
+   }else{
+    value=(db.analyticsEvents||[]).filter(x=>x.date===date&&x.type===metric).reduce((sum,x)=>sum+Number(x.count||0),0);
+   }
+  }
+  const d=new Date(Date.UTC(...date.split('-').map((v,i)=>i===1?Number(v)-1:Number(v))));
+  days.push({date,value,label:period==='week'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]:String(d.getUTCDate())});
+ }
+ const available=days.filter(x=>x.value!==null);
+ const total=available.reduce((sum,x)=>sum+x.value,0);
+ const todayEntry=days.find(x=>x.date===today);
+ const yesterday=shiftPulseDate(today,-1);
+ const yesterdayEntry=days.find(x=>x.date===yesterday);
+ const todayValue=todayEntry&&todayEntry.value!==null?todayEntry.value:null;
+ const yesterdayValue=yesterdayEntry&&yesterdayEntry.value!==null?yesterdayEntry.value:0;
+ const delta=todayValue===null?null:todayValue-yesterdayValue;
+ let trend='steady',changeText='→ No change';
+ if(delta!==null&&delta>0){trend='up';changeText='↑ '+pulseFormat(delta,metric,currency)+' higher';}
+ else if(delta!==null&&delta<0){trend='down';changeText='↓ '+pulseFormat(Math.abs(delta),metric,currency)+' lower';}
+ else if(delta===null)changeText='— No data today';
+ module.classList.remove('trend-up','trend-down','trend-steady');
+ module.classList.add('trend-'+trend);
+ document.getElementById('pulse-total-label').textContent=period==='week'?'WEEK TOTAL':'MONTH TOTAL';
+ document.getElementById('pulse-total').textContent=pulseFormat(total,metric,currency);
+ document.getElementById('pulse-change-value').textContent=changeText;
+ document.getElementById('pulse-today-value').textContent='Today: '+(todayValue===null?'—':pulseFormat(todayValue,metric,currency));
+ const width=800,height=190,left=48,right=786,top=15,bottom=148,plotW=right-left,plotH=bottom-top;
+ const numeric=available.map(x=>x.value),maxValue=Math.max(1,...numeric);
+ const points=days.map((item,index)=>item.value===null?null:{x:left+(days.length===1?plotW/2:index*plotW/(days.length-1)),y:bottom-(item.value/maxValue)*plotH,value:item.value,date:item.date,index});
+ const active=points.filter(Boolean);
+ let linePath='';
+ for(const point of points){if(!point){continue;}linePath+=(linePath?' L ':'M ')+point.x.toFixed(1)+' '+point.y.toFixed(1);}
+ if(active.length===1)linePath+=' L '+(active[0].x+1).toFixed(1)+' '+active[0].y.toFixed(1);
+ let areaPath='';
+ if(active.length){areaPath=linePath+' L '+active[active.length-1].x.toFixed(1)+' '+bottom+' L '+active[0].x.toFixed(1)+' '+bottom+' Z';}
+ const grid=[0,.5,1].map(r=>{
+  const y=bottom-r*plotH,val=maxValue*r;
+  return '<line class="chart-grid" x1="'+left+'" y1="'+y.toFixed(1)+'" x2="'+right+'" y2="'+y.toFixed(1)+'"></line><text class="chart-axis" x="'+(left-9)+'" y="'+(y+3).toFixed(1)+'" text-anchor="end">'+escapeHtml(pulseFormat(val,metric,currency))+'</text>';
+ }).join('');
+ const labelIndexes=period==='week'?days.map((x,i)=>i):[0,4,9,14,19,24,days.length-1];
+ const xLabels=[...new Set(labelIndexes)].filter(i=>days[i]).map(i=>{
+  const x=left+(days.length===1?plotW/2:i*plotW/(days.length-1));
+  const lab=period==='week'?days[i].label:days[i].label;
+  return '<text class="chart-axis" x="'+x.toFixed(1)+'" y="174" text-anchor="middle">'+escapeHtml(lab)+'</text>';
+ }).join('');
+ const last=active[active.length-1];
+ const svg='<svg class="pulse-chart" viewBox="0 0 800 190" role="img" aria-label="Animated '+escapeHtml(metricEl.options[metricEl.selectedIndex].text)+' chart">'+
+  '<defs><linearGradient id="pulse-area-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="var(--pulse-color)" stop-opacity=".20"></stop><stop offset="100%" stop-color="var(--pulse-color)" stop-opacity=".015"></stop></linearGradient></defs>'+
+  grid+(areaPath?'<path class="pulse-area" d="'+areaPath+'"></path>':'')+(linePath?'<path class="pulse-line" d="'+linePath+'"></path>':'')+
+  (last?'<circle class="pulse-dot-halo" cx="'+last.x.toFixed(1)+'" cy="'+last.y.toFixed(1)+'" r="5"></circle><circle class="pulse-dot" cx="'+last.x.toFixed(1)+'" cy="'+last.y.toFixed(1)+'" r="5"><title>'+escapeHtml(last.date)+': '+escapeHtml(pulseFormat(last.value,metric,currency))+'</title></circle>':'')+
+  xLabels+'</svg>';
+ chart.innerHTML=svg+(available.length?'':'<div class="empty" style="padding:0 0 8px">No dated records in this period yet.</div>');
+}
 function fmt(n){return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function money(n,c){return (c==='NGN'?'₦':c==='GBP'?'£':c==='EUR'?'€':c==='CAD'?'C$':c==='AUD'?'A$':'$')+fmt(n)}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -361,22 +537,29 @@ function render(){
  document.getElementById('currency-balances').innerHTML=currencies.map(c=>'<div class="balance-card"><div class="k">'+c+' · Calculated ledger balance</div><div class="amt">'+money(balanceFor(c),c)+'</div><small>Received less fees, withdrawals, refunds and expenses recorded here.</small></div>').join('');
  document.getElementById('snapshots').innerHTML=db.snapshots.slice().reverse().map(x=>'<div class="rowitem"><div><b>'+escapeHtml(x.provider)+' · '+escapeHtml(x.currency)+'</b><small>Provider balance on '+escapeHtml(x.date)+'</small></div><strong>'+money(x.balance,x.currency)+'</strong></div>').join('')||'<div class="empty">No provider balance snapshots recorded.</div>';
  document.getElementById('activity-log').innerHTML=db.activity.slice().reverse().map(x=>'<div class="rowitem"><div><b>'+escapeHtml(x.text)+'</b><small>'+escapeHtml(x.date)+'</small></div></div>').join('');
+ renderPulse();
 }
 function setLeadStage(id,v){let x=db.leads.find(x=>x.id===id);if(x){x.stage=v;db.activity.push({date:new Date().toISOString().slice(0,10),text:'Updated '+x.company+' lead stage to '+v+'.'});persist()}}
-function setOutreach(i,v){db.outreach[i].status=v;db.activity.push({date:new Date().toISOString().slice(0,10),text:'Changed outreach status for '+db.outreach[i].company+' to '+v+'.'});persist()}
+function setOutreach(i,v){
+ const row=db.outreach[i],previous=row.status;
+ row.id=row.id||uid();row.status=v;
+ if(['Draft prepared','Approved'].includes(previous)&&['Sent','Bounced'].includes(v))recordAnalytics('outreach_attempt',1,'Outreach attempt: '+row.company,'outreach:'+row.id+':attempt');
+ if(previous!=='Replied'&&v==='Replied')recordAnalytics('client_reply',1,'Client reply: '+row.company,'outreach:'+row.id+':reply');
+ db.activity.push({date:todayLagos(),text:'Changed outreach status for '+row.company+' to '+v+'.'});persist();
+}
 function setPaymentRequestStatus(id,v){const x=db.paymentRequests.find(x=>x.id===id);if(!x)return;if(v==='Paid'&&!confirm('Only mark this payment as Paid after checking that the funds are actually credited and available in Raenest. Have you verified the credit?')){render();return;}x.status=v;db.activity.push({date:new Date().toISOString().slice(0,10),text:'Updated payment request '+x.invoice+' to '+v+'. If marked Paid, record the verified receipt separately in the transaction ledger.'});persist()}
 function deleteItem(key,id){if(!confirm('Remove this record from this browser workspace?'))return;db[key]=db[key].filter(x=>x.id!==id);persist()}
 function uid(){return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-document.getElementById('lead-add').addEventListener('submit',e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));db.leads.push({...d,id:uid()});db.activity.push({date:new Date().toISOString().slice(0,10),text:'Added prospect '+d.company+'.'});e.target.reset();toggleForm('lead-form');persist()});
-document.getElementById('project-add').addEventListener('submit',e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));d.fee=Number(d.fee||0);db.projects.push({...d,id:uid()});db.activity.push({date:new Date().toISOString().slice(0,10),text:'Created client project for '+d.client+'.'});e.target.reset();toggleForm('project-form');persist()});
-document.getElementById('payment-add').addEventListener('submit',e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));d.amount=Number(d.amount);d.fee=Number(d.fee||0);if(d.type==='received'&&d.fee>d.amount){alert('The fee cannot be higher than the payment amount.');return}db.finance.push({...d,id:uid()});db.activity.push({date:d.date||new Date().toISOString().slice(0,10),text:'Recorded '+d.type+' for '+d.client+' ('+d.currency+' '+fmt(d.amount)+').'});e.target.reset();toggleForm('payment-form');persist()});
+document.getElementById('lead-add').addEventListener('submit',e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));d.id=uid();db.leads.push(d);recordAnalytics('lead_added',1,'Added prospect '+d.company+'.','lead:'+d.id);db.activity.push({date:todayLagos(),text:'Added prospect '+d.company+'.'});e.target.reset();toggleForm('lead-form');persist()});
+document.getElementById('project-add').addEventListener('submit',e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));d.fee=Number(d.fee||0);d.id=uid();db.projects.push(d);recordAnalytics('project_opened',1,'Created client project for '+d.client+'.','project:'+d.id);db.activity.push({date:todayLagos(),text:'Created client project for '+d.client+'.'});e.target.reset();toggleForm('project-form');persist()});
+document.getElementById('payment-add').addEventListener('submit',e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));d.amount=Number(d.amount);d.fee=Number(d.fee||0);d.date=d.date||todayLagos();if(d.type==='received'&&d.fee>d.amount){alert('The fee cannot be higher than the payment amount.');return}db.finance.push({...d,id:uid()});db.activity.push({date:d.date,text:'Recorded '+d.type+' for '+d.client+' ('+d.currency+' '+fmt(d.amount)+').'});e.target.reset();toggleForm('payment-form');persist()});
 document.getElementById('snapshot-add').addEventListener('submit',e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));d.balance=Number(d.balance);db.snapshots.push({...d,id:uid()});db.activity.push({date:d.date,text:'Reconciled '+d.provider+' '+d.currency+' provider balance snapshot.'});e.target.reset();persist()});
 document.getElementById('payment-request-add').addEventListener('submit',e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));d.amount=Number(d.amount);if(db.paymentRequests.some(x=>x.invoice===d.invoice)){alert('That invoice reference already exists.');return;}db.paymentRequests.push({...d,id:uid()});db.activity.push({date:d.requestedDate,text:'Created payment request '+d.invoice+' for '+d.client+'.'});e.target.reset();toggleForm('payment-request-form');persist()});
 function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type:type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
 function exportBackup(){download('Ovelstra_Command_Center_Backup_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(db,null,2),'application/json')}
 function exportLeads(){let cols=['company','location','website','contact','phone','stage','notes'];let csv=[cols.join(','),...db.leads.map(x=>cols.map(k=>'"'+String(x[k]||'').replace(/"/g,'""')+'"').join(','))].join('\n');download('Ovelstra_Leads.csv',csv,'text/csv')}
 function exportFinance(){let cols=['date','client','type','provider','currency','amount','fee','reference'];let csv=[cols.join(','),...db.finance.map(x=>cols.map(k=>'"'+String(x[k]||'').replace(/"/g,'""')+'"').join(','))].join('\n');download('Ovelstra_Finance.csv',csv,'text/csv')}
-function importBackup(input){let f=input.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.leads||!x.finance||!x.projects)throw new Error('Invalid backup');if(confirm('Replace this browser workspace with the selected backup?')){if(!Array.isArray(x.paymentRequests))x.paymentRequests=[];db=x;persist();alert('Backup restored.')}}catch(e){alert('Could not restore that backup file.')}};r.readAsText(f)}
+function importBackup(input){let f=input.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.leads||!x.finance||!x.projects)throw new Error('Invalid backup');if(confirm('Replace this browser workspace with the selected backup?')){if(!Array.isArray(x.paymentRequests))x.paymentRequests=[];ensureAnalyticsEvents(x);db=x;persist();alert('Backup restored.')}}catch(e){alert('Could not restore that backup file.')}};r.readAsText(f)}
 render();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script>
