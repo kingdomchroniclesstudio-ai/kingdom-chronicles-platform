@@ -55,7 +55,7 @@
   <div class="aside-bottom"><strong>Founder workspace</strong>Private records stay in this browser. Export a backup regularly.</div>
 </aside>
 <main>
-<header class="topbar"><div class="crumb">OVELSTRA <span class="muted">/</span> <strong id="crumb">Overview</strong></div><div class="top-right"><span class="pill ok">LOCAL WORKSPACE</span><span class="pill">V3 · 07 DEC 2026</span><div class="avatar">F</div></div></header>
+<header class="topbar"><div class="crumb">OVELSTRA <span class="muted">/</span> <strong id="crumb">Overview</strong></div><div class="top-right"><span class="pill ok">LOCAL WORKSPACE</span><span class="pill">V4 · 08 DEC 2026</span><div class="avatar">F</div></div></header>
 <div class="content">
 <section id="page-overview" class="section active">
   <div class="page-head"><div><div class="eyebrow">Business operations</div><h1>Good day. Welcome to Ovelstra.</h1><p>Your business at a glance: prospects, client work, money received and next actions.</p></div><div class="actions"><button class="btn" onclick="exportBackup()">↓ Backup data</button><button class="btn" onclick="document.getElementById('backup-input').click()">↑ Restore backup</button><input id="backup-input" type="file" accept="application/json,.json" class="hidden" onchange="importBackup(this)"><button class="btn primary" onclick="showPage('leads');toggleForm('lead-form')">＋ Add prospect</button></div></div>
@@ -75,7 +75,9 @@
     <div class="panel"><div class="panel-head"><h3>Management priorities</h3><span>Next actions</span></div><div class="rows">
       <div class="rowitem"><div><b>Use Raenest for approved client payments</b><small>Create a client-specific USD payment link only after the service, amount and account eligibility are checked; verify receipt before production</small></div><span class="tag blue">Payment workflow</span></div>
       <div class="rowitem"><div><b>Ovelstra business email</b><small>ovelstrabusiness@gmail.com is created and connected; HIS RISEN remains separate</small></div><span class="tag green">Complete</span></div>
-      <div class="rowitem"><div><b>Track 7 December outreach</b><small>9 messages sent; 7 have no immediate bounce notice and 2 addresses bounced. No replies or payments confirmed yet.</small></div><span class="tag blue">Awaiting replies</span></div>
+      <div class="rowitem"><div><b>Track 7 December outreach</b><small>9 messages sent; 7 have no immediate bounce notice and 2 addresses bounced. No prospect replies or payments confirmed as at 8 Dec.</small></div><span class="tag blue">Awaiting replies</span></div>
+      <div class="rowitem"><div><b>Eight follow-ups scheduled</b><small>Housekeeping 4U, JSM, Expo, Caring, Mely's, Divine, TCP America and SOTA Clean — 14 Dec at 9:00 AM Lagos.</small></div><span class="tag blue">Scheduled</span></div>
+      <div class="rowitem"><div><b>Alternate contact routes verified</b><small>JSM general inbox: info@jsmcommercialservices.com. Clean King general inbox: info@cleanking.org. Original bounced messages remain logged; no resend made.</small></div><span class="tag green">Verified</span></div>
       <div class="rowitem"><div><b>Brand clearance</b><small>Ovelstra remains subject to CAC name availability and trademark checks</small></div><span class="tag amber">Pending</span></div>
       <div class="rowitem"><div><b>Reconcile external records</b><small>Gmail and Apollo do not automatically sync to this browser-based workspace. Update and back up records after each work session.</small></div><span class="tag amber">Manual</span></div>
     </div></div>
@@ -177,7 +179,7 @@
  </div>
  <div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Activity log</h3><button class="btn small" onclick="exportBackup()">Export backup</button></div><div class="rows" id="activity-log"></div></div>
 </section>
-<div class="footer-note">Ovelstra Business Studio · Working brand pending CAC and trademark clearance · V3 browser workspace · No live sync to Gmail, Apollo or Raenest · Do not enter sensitive login or banking credentials.</div>
+<div class="footer-note">Ovelstra Business Studio · Working brand pending CAC and trademark clearance · V4 browser workspace · No live sync to Gmail, Apollo or Raenest · Do not enter sensitive login or banking credentials.</div>
 </div></main></div>
 <script>
 const KEY='ovelstra_cc_v1';
@@ -266,6 +268,35 @@ const activityBatchDec07=[
  {date:'2026-12-07',text:'Four Apollo follow-up reminders created for 14 Dec 2026 at 9:00 AM Lagos. These are reminders only; they do not send emails automatically.'}
 ];
 for(const item of activityBatchDec07){
+ if(!db.activity.some(x=>x.date===item.date&&x.text===item.text)) db.activity.push(item);
+}
+
+// 8 Dec 2026 reconciliation: update statuses from the already-sent messages.
+const contactedCompanies=['Housekeeping 4U LLC','Expo Cleaning & Maintenance Corporation','Caring Commercial Cleaning Inc.'];
+for(const name of contactedCompanies){
+ const lead=db.leads.find(x=>(x.company||'').toLowerCase()===name.toLowerCase());
+ if(lead && lead.stage==='New') lead.stage='Contacted';
+}
+const verifiedContactRoutes=[
+ {company:'JSM Commercial Services',email:'info@jsmcommercialservices.com',note:'Official JSM website lists this as its General email. The first sales@ address bounced with 550 5.1.1; use this general inbox for any future approved approach.'},
+ {company:'Clean King',email:'info@cleanking.org',note:'Current official Clean King website lists this as its general contact email. The owner-specific leandre@ address bounced with 550 5.1.1; use this general inbox for any future approved approach.'}
+];
+for(const item of verifiedContactRoutes){
+ const lead=db.leads.find(x=>(x.company||'').toLowerCase()===item.company.toLowerCase());
+ if(lead){
+  lead.contact=item.email;
+  lead.notes=(lead.notes||'')+' '+item.note;
+ }
+ const sent=db.outreach.find(x=>(x.company||'').toLowerCase()===item.company.toLowerCase());
+ if(sent) sent.nextAction='Official website general inbox verified: '+item.email+'. Original recipient bounced; no resend made. Await founder approval before a new message.';
+}
+const activityBatchDec08=[
+ {date:'2026-12-08',text:'Corrected lead stages: Housekeeping 4U, Expo Cleaning and Caring Commercial Cleaning moved from New to Contacted to reflect the 7 Dec messages already sent.'},
+ {date:'2026-12-08',text:'Verified alternate business inboxes on official websites: JSM info@jsmcommercialservices.com and Clean King info@cleanking.org. Original bounced addresses retained in outreach history; no resends made.'},
+ {date:'2026-12-08',text:'Four additional Apollo follow-up tasks created for Mely’s, Divine Cleaning, TCP America and SOTA Clean. Combined with the original four, eight reminders are scheduled for 14 Dec 2026 at 9:00 AM Lagos.'},
+ {date:'2026-12-08',text:'Ovelstra reply review completed this morning: no prospect replies, quote requests or payment confirmations found.'}
+];
+for(const item of activityBatchDec08){
  if(!db.activity.some(x=>x.date===item.date&&x.text===item.text)) db.activity.push(item);
 }
 
