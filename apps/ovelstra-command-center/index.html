@@ -60,16 +60,24 @@
 .pulse-chart .chart-grid{stroke:#e9eef4;stroke-width:1;stroke-dasharray:3 5}
 .pulse-chart .chart-axis{fill:#8795a5;font-size:10px;font-family:inherit}
 .pulse-chart .pulse-area{fill:url(#pulse-area-fill)}
-.pulse-chart .pulse-line{fill:none;stroke:var(--pulse-color);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1200;stroke-dashoffset:1200;animation:pulseLineDraw 1.25s cubic-bezier(.2,.7,.25,1) forwards}
+.pulse-chart .pulse-line{fill:none;stroke:var(--pulse-color);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pulse-chart .pulse-flow{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:2 20;animation:pulseFlow 1.2s linear infinite;opacity:.95}
+.pulse-chart .pulse-runner{fill:#fff;stroke:var(--pulse-color);stroke-width:3;filter:drop-shadow(0 0 5px var(--pulse-color))}
+.pulse-chart .pulse-idle-base{fill:none;stroke:var(--pulse-color);stroke-width:2;opacity:.16}
+.pulse-chart .pulse-idle-wave{fill:none;stroke:var(--pulse-color);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:7 11;animation:pulseFlow 1.6s linear infinite}
 .pulse-chart .pulse-dot-halo{fill:var(--pulse-color);opacity:.15;animation:pulseHalo 1.8s ease-out infinite}
 .pulse-chart .pulse-dot{fill:var(--pulse-color);stroke:#fff;stroke-width:3}
+.pulse-chart-status{display:flex;align-items:center;gap:7px;font-size:9px;color:#718096;margin-top:-2px}
+.pulse-chart-status i{width:7px;height:7px;display:inline-block;border-radius:50%;background:var(--pulse-color);box-shadow:0 0 0 3px color-mix(in srgb,var(--pulse-color) 16%,transparent);animation:pulseStatus 1.6s ease-in-out infinite}
 .pulse-legend{display:flex;gap:13px;flex-wrap:wrap;margin-top:2px}
 .pulse-legend span{font-size:9px;color:#728195;display:inline-flex;align-items:center;gap:5px}
 .pulse-legend i{width:7px;height:7px;border-radius:50%;display:inline-block}
 .pulse-note{font-size:9px;color:#8794a3;line-height:1.45;margin-top:9px}
-@keyframes pulseLineDraw{to{stroke-dashoffset:0}}
+@keyframes pulseFlow{to{stroke-dashoffset:-44}}
+@keyframes pulseIdleMove{from{transform:translateX(0)}to{transform:translateX(-160px)}}
+@keyframes pulseStatus{0%,100%{opacity:.55}50%{opacity:1}}
 @keyframes pulseHalo{0%{r:5;opacity:.22}100%{r:13;opacity:0}}
-@media(prefers-reduced-motion:reduce){.pulse-chart .pulse-line,.pulse-chart .pulse-dot-halo{animation:none;stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.pulse-chart .pulse-flow,.pulse-chart .pulse-idle-wave,.pulse-chart .pulse-dot-halo,.pulse-chart-status i{animation:none;stroke-dashoffset:0}}
 @media(max-width:700px){.pulse-controls select{flex:1 1 42%}.pulse-chart{height:155px}.pulse-summary{padding:9px}.pulse-total strong{font-size:18px}}
 </style>
 </head>
@@ -458,6 +466,10 @@ function renderPulse(){
   days.push({date,value,label:period==='week'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]:String(d.getUTCDate())});
  }
  const available=days.filter(x=>x.value!==null);
+ const actualRecords=metric==='revenue_received'
+  ?(db.finance||[]).filter(x=>x.type==='received'&&x.currency===currency&&x.date>=start&&x.date<=today&&Number(x.amount||0)>0)
+  :(db.analyticsEvents||[]).filter(x=>x.type===metric&&x.date>=start&&x.date<=today&&Number(x.count||0)>0);
+ const hasRecords=actualRecords.length>0;
  const total=available.reduce((sum,x)=>sum+x.value,0);
  const todayEntry=days.find(x=>x.date===today);
  const yesterday=shiftPulseDate(today,-1);
@@ -475,7 +487,7 @@ function renderPulse(){
  document.getElementById('pulse-total').textContent=pulseFormat(total,metric,currency);
  document.getElementById('pulse-change-value').textContent=changeText;
  document.getElementById('pulse-today-value').textContent='Today: '+(todayValue===null?'—':pulseFormat(todayValue,metric,currency));
- const width=800,height=190,left=48,right=786,top=15,bottom=148,plotW=right-left,plotH=bottom-top;
+ const left=48,right=786,top=15,bottom=148,plotW=right-left,plotH=bottom-top;
  const numeric=available.map(x=>x.value),maxValue=Math.max(1,...numeric);
  const points=days.map((item,index)=>item.value===null?null:{x:left+(days.length===1?plotW/2:index*plotW/(days.length-1)),y:bottom-(item.value/maxValue)*plotH,value:item.value,date:item.date,index});
  const active=points.filter(Boolean);
@@ -491,16 +503,27 @@ function renderPulse(){
  const labelIndexes=period==='week'?days.map((x,i)=>i):[0,4,9,14,19,24,days.length-1];
  const xLabels=[...new Set(labelIndexes)].filter(i=>days[i]).map(i=>{
   const x=left+(days.length===1?plotW/2:i*plotW/(days.length-1));
-  const lab=period==='week'?days[i].label:days[i].label;
-  return '<text class="chart-axis" x="'+x.toFixed(1)+'" y="174" text-anchor="middle">'+escapeHtml(lab)+'</text>';
+  return '<text class="chart-axis" x="'+x.toFixed(1)+'" y="174" text-anchor="middle">'+escapeHtml(days[i].label)+'</text>';
  }).join('');
  const last=active[active.length-1];
- const svg='<svg class="pulse-chart" viewBox="0 0 800 190" role="img" aria-label="Animated '+escapeHtml(metricEl.options[metricEl.selectedIndex].text)+' chart">'+
-  '<defs><linearGradient id="pulse-area-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="var(--pulse-color)" stop-opacity=".20"></stop><stop offset="100%" stop-color="var(--pulse-color)" stop-opacity=".015"></stop></linearGradient></defs>'+
-  grid+(areaPath?'<path class="pulse-area" d="'+areaPath+'"></path>':'')+(linePath?'<path class="pulse-line" d="'+linePath+'"></path>':'')+
-  (last?'<circle class="pulse-dot-halo" cx="'+last.x.toFixed(1)+'" cy="'+last.y.toFixed(1)+'" r="5"></circle><circle class="pulse-dot" cx="'+last.x.toFixed(1)+'" cy="'+last.y.toFixed(1)+'" r="5"><title>'+escapeHtml(last.date)+': '+escapeHtml(pulseFormat(last.value,metric,currency))+'</title></circle>':'')+
-  xLabels+'</svg>';
- chart.innerHTML=svg+(available.length?'':'<div class="empty" style="padding:0 0 8px">No dated records in this period yet.</div>');
+ let idlePath='M -800 82';
+ for(let x=-800,i=0;x<1600;x+=80,i++){
+  const controlY=i%2===0?40:124;
+  idlePath+=' Q '+(x+40)+' '+controlY+' '+(x+80)+' 82';
+ }
+ const idle='<g clip-path="url(#pulse-chart-clip)"><path class="pulse-idle-base" d="M '+left+' 82 L '+right+' 82"></path><g class="pulse-idle-motion"><path class="pulse-idle-wave" d="'+idlePath+'"></path></g></g>';
+ const dataLine=hasRecords&&linePath
+  ?'<path id="pulse-data-path" class="pulse-line" d="'+linePath+'"></path><path class="pulse-flow" d="'+linePath+'"></path>'+
+   (last?'<circle class="pulse-dot-halo" cx="'+last.x.toFixed(1)+'" cy="'+last.y.toFixed(1)+'" r="5"></circle><circle class="pulse-dot" cx="'+last.x.toFixed(1)+'" cy="'+last.y.toFixed(1)+'" r="5"><title>'+escapeHtml(last.date)+': '+escapeHtml(pulseFormat(last.value,metric,currency))+'</title></circle>':'')+
+   (active.length?'<circle class="pulse-runner" r="4"><animateMotion dur="3s" repeatCount="indefinite" rotate="auto"><mpath href="#pulse-data-path"></mpath></animateMotion></circle>':'')
+  :'';
+ const svg='<svg class="pulse-chart" viewBox="0 0 800 190" role="img" aria-label="'+escapeHtml(metricEl.options[metricEl.selectedIndex].text)+' chart with '+(hasRecords?'recorded activity':'animated idle trace')+'">'+
+  '<defs><linearGradient id="pulse-area-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="var(--pulse-color)" stop-opacity=".20"></stop><stop offset="100%" stop-color="var(--pulse-color)" stop-opacity=".015"></stop></linearGradient><clipPath id="pulse-chart-clip"><rect x="'+left+'" y="'+top+'" width="'+plotW+'" height="'+plotH+'"></rect></clipPath></defs>'+
+  grid+(hasRecords&&areaPath?'<path class="pulse-area" d="'+areaPath+'"></path>':'')+(hasRecords?dataLine:idle)+xLabels+'</svg>';
+ const status=hasRecords
+  ?'<div class="pulse-chart-status"><i></i> Animated trace · based on locally recorded activity</div>'
+  :'<div class="pulse-chart-status"><i></i> No activity recorded for this metric yet · animated idle preview</div>';
+ chart.innerHTML=svg+status;
 }
 function fmt(n){return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function money(n,c){return (c==='NGN'?'₦':c==='GBP'?'£':c==='EUR'?'€':c==='CAD'?'C$':c==='AUD'?'A$':'$')+fmt(n)}
