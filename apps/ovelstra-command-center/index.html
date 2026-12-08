@@ -300,6 +300,23 @@ for(const item of activityBatchDec08){
  if(!db.activity.some(x=>x.date===item.date&&x.text===item.text)) db.activity.push(item);
 }
 
+// Seven verified candidate companies from the 7 Dec research report.
+// The source report preview was truncated before its eighth company name; only these seven recoverable names are saved.
+const researchCandidatesDec08=[
+ {id:'l26',company:'Tarax Service Systems Inc.',location:'Pittsburgh / Western Pennsylvania',website:'https://taraxservicesystems.com/',contact:'jmandros@taraxservicesystems.com',phone:'+1 412-231-1700',stage:'Researching',notes:'Family-owned full-service janitorial contractor founded 1989; woman-owned DBE-certified; commercial, medical, civic, education and industrial work. Contact: Joanne Mandros Kozy, President/Owner. Source: https://taraxservicesystems.com/about/'},
+ {id:'l27',company:'Precision Janitorial Services',location:'Phoenix, Arizona',website:'https://janitoraz.com/',contact:'Official website quote/contact form',phone:'+1 602-997-4888',stage:'Researching',notes:'Independently owned Phoenix commercial cleaner operating since 1985; medical, industrial, property management and warehouse services. Leadership published as Keith (President), Deb (Vice-President), Matt (GM); no direct email displayed on official contact page. Source: https://janitoraz.com/about-precision-janitorial-services/'},
+ {id:'l28',company:'Williams Family Janitorial Services',location:'Barberton / Akron-Canton-Medina, Ohio',website:'https://www.williamsfamilyjanitorial.com/',contact:'Official website / phone',phone:'+1 330-510-7986',stage:'Researching',notes:'Family-owned janitorial provider with 20+ years experience; serves healthcare, schools, property management, industrial, retail and public facilities. No named decision-maker or email confirmed on reviewed official pages. Source: https://www.williamsfamilyjanitorial.com/'},
+ {id:'l29',company:'PermaClean Solutions LLC',location:'South Florida',website:'https://permacleansolutions.com/',contact:'Official website email/contact form',phone:'+1 443-988-3580',stage:'Researching',notes:'Owner-operated Florida LLC led by Owen Jenack; commercial offices, warehouses, HOA, retail and property portfolios; publishes location-specific checklists, flat-rate proposals and $1M/$2M general liability coverage. Website says it is new and has no reviews yet; treat as an early-stage prospect. Source: https://permacleansolutions.com/'},
+ {id:'l30',company:'Pro Facility Care LLC',location:'Mason / Greater Cincinnati and Dayton, Ohio',website:'https://www.profacilitycare.com/',contact:'hello@profacilitycare.com',phone:'+1 513-334-0566',stage:'Researching',notes:'Family-owned firm started in 2023, reports 40+ local business customers, owner-operator Izzy Bronstein, and published written-scope proposal process. Good early-growth documentation prospect. Source: https://www.profacilitycare.com/about-new'},
+ {id:'l31',company:'PA Commercial Cleaning Services LLC',location:'Pen Argyl / Lehigh Valley, Pennsylvania',website:'https://pacommercialcleaning.com/',contact:'pacommercialcleaningllc@gmail.com',phone:'+1 908-705-4056',stage:'Researching',notes:'Owner-led contractor run by Paul G Valente; serves property managers, medical offices, facility teams and contractors; publishes written scopes and services for janitorial, clinical, floor care and post-construction. Source: https://pacommercialcleaning.com/about'},
+ {id:'l32',company:'247 Services Inc.',location:'Tustin / Southern California',website:'https://247commercialjanitorial.com/',contact:'info@247servicesinc.com',phone:'+1 714-904-3430',stage:'Researching',notes:'Woman-owned WBE commercial janitorial provider serving four Southern California counties since 2011; offices, medical suites, warehouses, day porter, floor care and post-construction. Owner name not independently confirmed in reviewed official page. Source: https://247commercialjanitorial.com/'}
+];
+for(const candidate of researchCandidatesDec08){
+ if(!db.leads.some(x=>(x.company||'').toLowerCase()===candidate.company.toLowerCase()||(x.website||'').toLowerCase()===candidate.website.toLowerCase())) db.leads.push(candidate);
+}
+const candidateLog={date:'2026-12-08',text:'Seven recoverable candidates from the 7 Dec research report were verified and added to Apollo and the local pipeline as Researching. The eighth company name was truncated in the stored report preview and was not guessed.'};
+if(!db.activity.some(x=>x.date===candidateLog.date&&x.text===candidateLog.text)) db.activity.push(candidateLog);
+
 // Persist the one-time reconciliation into this browser's existing workspace.
 // This merges into the user's prior localStorage data; it does not clear site storage.
 try {
