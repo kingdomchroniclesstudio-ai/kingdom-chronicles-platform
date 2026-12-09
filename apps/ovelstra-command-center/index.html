@@ -97,7 +97,7 @@
   <div class="aside-bottom"><strong>Founder workspace</strong>Private records stay in this browser. Export a backup regularly.</div>
 </aside>
 <main>
-<header class="topbar"><div class="crumb">OVELSTRA <span class="muted">/</span> <strong id="crumb">Overview</strong></div><div class="top-right"><span class="pill ok">LOCAL WORKSPACE</span><span class="pill">V5 · 08 DEC 2026</span><div class="avatar">F</div></div></header>
+<header class="topbar"><div class="crumb">OVELSTRA <span class="muted">/</span> <strong id="crumb">Overview</strong></div><div class="top-right"><span class="pill ok">LOCAL WORKSPACE</span><span class="pill">V6 · 09 DEC 2026</span><div class="avatar">F</div></div></header>
 <div class="content">
 <section id="page-overview" class="section active">
   <div class="page-head"><div><div class="eyebrow">Business operations</div><h1>Good day. Welcome to Ovelstra.</h1><p>Your business at a glance: prospects, client work, money received and next actions.</p></div><div class="actions"><button class="btn" onclick="exportBackup()">↓ Backup data</button><button class="btn" onclick="document.getElementById('backup-input').click()">↑ Restore backup</button><input id="backup-input" type="file" accept="application/json,.json" class="hidden" onchange="importBackup(this)"><button class="btn primary" onclick="showPage('leads');toggleForm('lead-form')">＋ Add prospect</button></div></div>
@@ -255,7 +255,7 @@
  </div>
  <div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Activity log</h3><button class="btn small" onclick="exportBackup()">Export backup</button></div><div class="rows" id="activity-log"></div></div>
 </section>
-<div class="footer-note">Ovelstra Business Studio · Working brand pending CAC and trademark clearance · V5 browser workspace · No live sync to Gmail, Apollo or Raenest · Do not enter sensitive login or banking credentials.</div>
+<div class="footer-note">Ovelstra Business Studio · Working brand pending CAC and trademark clearance · V6 browser workspace · No live sync to Gmail, Apollo or Raenest · Do not enter sensitive login or banking credentials.</div>
 </div></main></div>
 <script>
 const KEY='ovelstra_cc_v1';
@@ -404,6 +404,23 @@ for(const candidate of researchCandidatesDec08){
 }
 const candidateLog={date:'2026-12-08',text:'Seven recoverable candidates from the 7 Dec research report were verified and added to Apollo and the local pipeline as Researching. The eighth company name was truncated in the stored report preview and was not guessed.'};
 if(!db.activity.some(x=>x.date===candidateLog.date&&x.text===candidateLog.text)) db.activity.push(candidateLog);
+
+
+// 9 Dec 2026: add the verified prospect and draft batch without replacing browser records.
+const dec09Prospects=[{"id":"d09-allen","company":"Allen's Building Maintenance, Inc.","location":"Edina, Minnesota","website":"https://www.allensbldgmaint.com/","contact":"info@allensbldgmaint.com","phone":"+1 952-835-5886","stage":"Draft prepared","notes":"Commercial cleaning for office buildings, condo/apartment common areas, nonprofit buildings, multi-tenant offices and high-tech/medical-tech facilities in the Minneapolis–St. Paul area. Potential fit: company profile or capability statement for presenting services to commercial property owners. Official sources: https://www.allensbldgmaint.com/ and https://www.allensbldgmaint.com/janitorial-services. Contact email and phone verified on official website, 9 Dec 2026."},{"id":"d09-eastcoast","company":"East Coast Industrial Services, Inc.","location":"Pine Bush, New York","website":"https://eastcoast-inc.com/","contact":"info@eastcoast-inc.com","phone":"+1 845-744-8148","stage":"Draft prepared","notes":"Family-owned commercial property-maintenance contractor. Official site lists parking-lot/roadway sweeping, parking-lot repair, pressure washing, commercial cleaning and sanitizing, and emergency maintenance; company also identifies DBE and WBE credentials on its site. Potential fit: capability statement or client-specific proposal that presents its actual services and verified credentials. Official sources: https://eastcoast-inc.com/contact/ ; https://eastcoast-inc.com/services/ ; https://eastcoast-inc.com/about/. Contact email and phone verified on official website, 9 Dec 2026."},{"id":"d09-versa","company":"Versa Facility's CORP","location":"Houston, Texas","website":"https://www.versa24.com/","contact":"info@versafacilitys.com","phone":"+1 713-575-1271","stage":"Draft prepared","notes":"Commercial facility-maintenance and construction provider; official site describes janitorial, carpentry, electrical, concrete, renovation and exterior-improvement services, commercial property-manager/facility-manager customers, and a 14-person field crew. Potential fit: professional company profile or tailored commercial proposal. Official sources: https://www.versa24.com/contact and https://www.versa24.com/about. Contact email and phone verified on official website, 9 Dec 2026."}];
+for(const candidate of dec09Prospects){
+ const exists=(db.leads||[]).some(x=>(x.company||'').toLowerCase()===candidate.company.toLowerCase()||(x.website||'').toLowerCase()===candidate.website.toLowerCase());
+ if(!exists)db.leads.push(candidate);
+}
+if(!Array.isArray(db.outreach))db.outreach=[];
+const dec09Outreach=[{"company":"Allen's Building Maintenance, Inc.","recipient":"info@allensbldgmaint.com","status":"Draft prepared","url":"https://mail.google.com/mail/?authuser=ovelstrabusiness@gmail.com#all?compose=thread-f:1884115238860511252%2Bmsg-a:r-6567375059031419976","nextAction":"Review the saved Gmail draft; send only after founder approval. Not sent."},{"company":"East Coast Industrial Services, Inc.","recipient":"info@eastcoast-inc.com","status":"Draft prepared","url":"https://mail.google.com/mail/?authuser=ovelstrabusiness@gmail.com#all?compose=thread-f:1884115241387009233%2Bmsg-a:r7951162106286082813","nextAction":"Review the saved Gmail draft; send only after founder approval. Not sent."},{"company":"Versa Facility's CORP","recipient":"info@versafacilitys.com","status":"Draft prepared","url":"https://mail.google.com/mail/?authuser=ovelstrabusiness@gmail.com#all?compose=thread-f:1884115243372701872%2Bmsg-a:r-4811105038641201145","nextAction":"Review the saved Gmail draft; send only after founder approval. Not sent."}];
+for(const row of dec09Outreach){
+ if(!db.outreach.some(x=>(x.company||'').toLowerCase()===row.company.toLowerCase()&&(x.recipient||'').toLowerCase()===row.recipient.toLowerCase()))db.outreach.push(row);
+}
+const dec09Activity="Three new prospect records added as Draft prepared: Allen's Building Maintenance, East Coast Industrial Services, and Versa Facility's CORP. Three personalised first-contact emails saved in Ovelstra Gmail drafts. No messages sent; follow-up remains subject to founder approval.";
+if(!db.activity.some(x=>x.date==='2026-12-09'&&x.text===dec09Activity))db.activity.push({date:'2026-12-09',text:dec09Activity});
+if(!Array.isArray(db.analyticsEvents))db.analyticsEvents=[];
+if(!db.analyticsEvents.some(x=>x.eventKey==='verified:leads:2026-12-09:outreach-drafts'))db.analyticsEvents.push({eventKey:'verified:leads:2026-12-09:outreach-drafts',date:'2026-12-09',type:'lead_added',count:3,detail:'Three verified prospects added to local pipeline; related emails are saved as drafts, not sent.'});
 
 // Persist the one-time reconciliation into this browser's existing workspace.
 // This merges into the user's prior localStorage data; it does not clear site storage.
