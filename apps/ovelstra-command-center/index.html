@@ -97,7 +97,7 @@
   <div class="aside-bottom"><strong>Founder workspace</strong>Private records stay in this browser. Export a backup regularly.</div>
 </aside>
 <main>
-<header class="topbar"><div class="crumb">OVELSTRA <span class="muted">/</span> <strong id="crumb">Overview</strong></div><div class="top-right"><span class="pill ok">LOCAL WORKSPACE</span><span class="pill">V7 · 10 DEC 2026</span><div class="avatar">F</div></div></header>
+<header class="topbar"><div class="crumb">OVELSTRA <span class="muted">/</span> <strong id="crumb">Overview</strong></div><div class="top-right"><span class="pill ok">LOCAL WORKSPACE</span><span class="pill">V8 · 11 DEC 2026</span><div class="avatar">F</div></div></header>
 <div class="content">
 <section id="page-overview" class="section active">
   <div class="page-head"><div><div class="eyebrow">Business operations</div><h1>Good day. Welcome to Ovelstra.</h1><p>Your business at a glance: prospects, client work, money received and next actions.</p></div><div class="actions"><button class="btn" onclick="exportBackup()">↓ Backup data</button><button class="btn" onclick="document.getElementById('backup-input').click()">↑ Restore backup</button><input id="backup-input" type="file" accept="application/json,.json" class="hidden" onchange="importBackup(this)"><button class="btn primary" onclick="showPage('leads');toggleForm('lead-form')">＋ Add prospect</button></div></div>
@@ -150,8 +150,10 @@
     </div>
     <div class="panel"><div class="panel-head"><h3>Management priorities</h3><span>Next actions</span></div><div class="rows">
       <div class="rowitem"><div><b>Use Raenest for approved client payments</b><small>Create a client-specific USD payment link only after the service, amount and account eligibility are checked; verify receipt before production</small></div><span class="tag blue">Payment workflow</span></div>
-      <div class="rowitem"><div><b>Ovelstra business email</b><small>ovelstrabusiness@gmail.com is created and connected; HIS RISEN remains separate</small></div><span class="tag green">Complete</span></div>
-      <div class="rowitem"><div><b>December outreach campaign</b><small>16 messages sent; 14 have no immediate bounce notice and 2 addresses bounced. No new human prospect replies identified in the 10 Dec inbox review.</small></div><span class="tag blue">Awaiting replies</span></div>
+      <div class="rowitem"><div><b>Ovelstra business email</b><small>Use ovelstrabusiness@gmail.com exclusively for Ovelstra. HIS RISEN FILMS email remains separate; never send Ovelstra outreach from the film account.</small></div><span class="tag green">Complete</span></div>
+      <div class="rowitem"><div><b>December outreach campaign</b><small>20 messages sent/attempted across the campaign; 18 have no immediate bounce notice and 2 bounced. Four more sent on 11 Dec: ALOLO, B Clean, NAE and Marfran (refresh offer). No prospect reply or payment is confirmed.</small></div><span class="tag blue">Awaiting replies</span></div>
+      <div class="rowitem"><div><b>Six-prospect decision-maker shortlist</b><small>Priority outreach sent to ALOLO Logistics, B Clean Cleaning Services and NAE Cleaning Solutions. Maids2Shine and Dazzle & Shine remain research reserves. Marfran is a separate refresh opportunity because it already has a public capability statement.</small></div><span class="tag blue">3 priority contacted</span></div>
+      <div class="rowitem"><div><b>Response monitoring</b><small>Check Ovelstra Gmail daily; Monday 14 Dec is the first planned manual review. Reply-monitoring automation prepares drafts only and never sends without approval.</small></div><span class="tag blue">Monitoring</span></div>
       <div class="rowitem"><div><b>Eight follow-ups scheduled</b><small>Housekeeping 4U, JSM, Expo, Caring, Mely's, Divine, TCP America and SOTA Clean — 14 Dec at 9:00 AM Lagos.</small></div><span class="tag blue">Scheduled</span></div>
       <div class="rowitem"><div><b>Three newer follow-ups scheduled</b><small>Allen's Building Maintenance, East Coast Industrial Services and Versa Facility's CORP — 16 Dec at 9:00 AM Lagos.</small></div><span class="tag blue">Scheduled</span></div>
       <div class="rowitem"><div><b>Alternate contact routes verified</b><small>JSM general inbox: info@jsmcommercialservices.com. Clean King general inbox: info@cleanking.org. Original bounced messages remain logged; no resend made.</small></div><span class="tag green">Verified</span></div>
@@ -176,7 +178,7 @@
 <section id="page-outreach" class="section">
  <div class="page-head"><div><div class="eyebrow">Client communication</div><h1>Outreach tracker</h1><p>Every attempt is logged here. Sent means Gmail accepted the message; no bounce notice is not proof of inbox delivery.</p></div><div class="actions"><button class="btn" onclick="window.open('https://mail.google.com/mail/?authuser=ovelstrabusiness@gmail.com#sent','_blank')">Open Ovelstra Sent mail ↗</button></div></div>
  <div class="alert blue"><div>✉</div><div><strong>Dedicated Ovelstra Gmail account in use.</strong>Open each Gmail thread to review the message and any delivery-status notice. Replies and payments are recorded separately after confirmation.</div></div>
- <div class="panel"><div class="panel-head"><h3>Outreach history</h3><span>16 messages sent · 14 with no immediate bounce notice · 2 bounced</span></div><div class="table-wrap"><table><thead><tr><th>Company</th><th>Recipient(s)</th><th>Message status</th><th>Gmail record / next action</th></tr></thead><tbody id="outreach-table"></tbody></table></div></div>
+ <div class="panel"><div class="panel-head"><h3>Outreach history</h3><span>20 messages sent/attempted · 18 with no immediate bounce notice · 2 bounced</span></div><div class="table-wrap"><table><thead><tr><th>Company</th><th>Recipient(s)</th><th>Message status</th><th>Gmail record / next action</th></tr></thead><tbody id="outreach-table"></tbody></table></div></div>
 </section>
 
 <section id="page-projects" class="section">
@@ -243,7 +245,7 @@
  <div class="page-head"><div><div class="eyebrow">Founder control</div><h1>Approvals & safeguards</h1><p>Keep external actions and important business decisions under founder control.</p></div></div>
  <div class="grid two">
  <div class="panel"><div class="panel-head"><h3>Waiting for approval</h3><span>Human decision required</span></div><div class="rows">
- <div class="rowitem"><div><b>Send four prepared prospect emails</b><small>Review sender identity, wording and recipients first.</small></div><span class="tag amber">Not approved</span></div>
+ <div class="rowitem"><div><b>Four prospect emails sent on 11 Dec</b><small>Three priority first-contact offers (ALOLO, B Clean and NAE) plus a separate Marfran capability-statement refresh offer. All sent from ovelstrabusiness@gmail.com.</small></div><span class="tag green">Completed</span></div>
  <div class="rowitem"><div><b>Finalise Ovelstra public branding</b><small>Subject to CAC name and trademark checks.</small></div><span class="tag amber">Pending</span></div>
  <div class="rowitem"><div><b>Activate international payment collection</b><small>Confirm Raenest personal-account terms before requesting business-client payments.</small></div><span class="tag amber">Pending</span></div>
  </div></div>
@@ -256,7 +258,7 @@
  </div>
  <div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Activity log</h3><button class="btn small" onclick="exportBackup()">Export backup</button></div><div class="rows" id="activity-log"></div></div>
 </section>
-<div class="footer-note">Ovelstra Business Studio · Working brand pending CAC and trademark clearance · V6 browser workspace · No live sync to Gmail, Apollo or Raenest · Do not enter sensitive login or banking credentials.</div>
+<div class="footer-note">Ovelstra Business Studio · Working brand pending CAC and trademark clearance · V8 browser workspace · No live sync to Gmail, Apollo or Raenest · Do not enter sensitive login or banking credentials.</div>
 </div></main></div>
 <script>
 const KEY='ovelstra_cc_v1';
@@ -462,6 +464,69 @@ if(!db.analyticsEvents.some(x=>x.eventKey==='verified:leads:2026-12-09:outreach-
  if(!db.analyticsEvents.some(x=>x.eventKey==='verified:leads:2026-12-10:new-five')){
   db.analyticsEvents.push({eventKey:'verified:leads:2026-12-10:new-five',date:'2026-12-10',type:'lead_added',count:5,detail:'Five verified US cleaning/facilities prospects added; four personalised commercial emails sent and one website-form message prepared but not submitted.'});
  }
+
+
+// 11 Dec 2026: reconcile the six-prospect decision-maker shortlist and four sent emails.
+// This merge is idempotent and preserves the user's existing browser-local workspace.
+if(!Array.isArray(db.leads))db.leads=[];
+if(!Array.isArray(db.outreach))db.outreach=[];
+if(!Array.isArray(db.activity))db.activity=[];
+if(!Array.isArray(db.analyticsEvents))db.analyticsEvents=[];
+
+const shortlistDec11=[
+ {id:'d11-alolo',company:'ALOLO Logistics LLC',location:'Sachse, Texas',website:'https://alololog.com/',contact:'tewond09@gmail.com',phone:'+1 817-680-3339',stage:'Contacted',notes:'Decision-maker: Tewodros Wondimagegn, CEO. SBA Small Business Search profile lists active SAM registration and VOSB/SDVOSB certifications; capabilities-statement link is not provided in the profile (this does not prove none exists). Relevant signal: 30 Nov 2026 VA North Texas Fisher House housekeeping award; reported current obligated amount $179,027.40, with potential total of $897,527.52 if all options are exercised. Personalised $79 capability-statement offer (one revision included) sent 11 Dec 2026. Source: https://search.certifications.sba.gov/profile/CQDXUTM5KW31/9MQW1.'},
+ {id:'d11-bclean',company:'B Clean Cleaning Services LLC',location:'Chicago, Illinois',website:'https://www.bcleancleaningservices.com/',contact:'british@bcleancleaningservices.com',phone:'+1 312-999-9747',stage:'Contacted',notes:'Decision-maker/contact: British Cooper, founder. SBA profile last updated 19 Oct 2026; active SAM registration and WOSB certification; capabilities-statement link not provided. Official site describes commercial/janitorial and post-construction cleaning. Personalised $79 capability-statement offer (one revision included) sent 11 Dec 2026. SBA source: https://search.certifications.sba.gov/profile/FYXXKWCSRZF8/9UAC7 ; company source: https://www.bcleancleaningservices.com/about-4.'},
+ {id:'d11-nae',company:'NAE Cleaning Solutions',location:'Austin / Central Texas',website:'https://naecleaningsolutions.com/',contact:'jason.b@naecleaningsolutions.com',phone:'',stage:'Contacted',notes:'Decision-maker: Jason Behn, President. Announced expansion of commercial cleaning coverage across Round Rock, Cedar Park, Hyde Park, Leander and Pflugerville on 7 Oct 2026. Personalised $79 capability-statement offer (one revision included) sent 11 Dec 2026. Apollo showed a catch-all-domain deliverability warning for the contact address; message is in Ovelstra Sent, but monitor for an actual bounce. Company sources: https://naecleaningsolutions.com/about/ and https://www.todayinbusiness.com/agp-article/947899283-nae-cleaning-solutions-expands-commercial-cleaning-across-central-texas.'},
+ {id:'d11-marfran',company:'Marfran Cleaning LLC',location:'See company profile',website:'https://marfrancleaning.com/',contact:'naomi@marfrancleaning.com',phone:'',stage:'Contacted',notes:'Decision-maker: Naomi Scales, co-founder/owner involved in contracting and business development. Marfran already has a publicly available capability statement, so this 11 Dec 2026 email was a separate refresh opportunity—not a first-document offer. No purchase intent confirmed. Company source: https://marfrancleaning.com/.'},
+ {id:'d11-maids2shine',company:'Maids2Shine LLC',location:'Paterson, New Jersey',website:'https://www.maids2shinecleaningservice.com/',contact:'maids2shinellc@yahoo.com',phone:'+1 862-248-4995',stage:'Researching',notes:'Reserve candidate; not contacted. Owner identified on company site as Joannie Clater. SBA profile lists active SAM registration and WOSB certification; capabilities-statement link not provided. Company offers commercial cleaning services. SBA source: https://search.certifications.sba.gov/profile/WSV7H5NEUAH5/9TGK2 ; owner/about source: https://www.maids2shinecleaningservice.com/about.html.'},
+ {id:'d11-dazzle',company:'Dazzle and Shine Cleaning Service LLC',location:'Tallahassee, Florida',website:'https://dazzleandshinecleaning.com/',contact:'jelisa@dazzleandshinecleaning.com',phone:'+1 850-756-0858',stage:'Researching',notes:'Reserve candidate; not contacted. SBA profile identifies Jelisa Brown as contact, lists active SAM registration and WOSB certification, and has no capabilities-statement link provided. Company site lists commercial and janitorial cleaning; published general inbox is hello@dazzleandshinecleaning.com. SBA source: https://search.certifications.sba.gov/profile/SAFDFEP5S1E1/9DQH1 ; company source: https://dazzleandshinecleaning.com/.'}
+];
+
+for(const p of shortlistDec11){
+ const existing=db.leads.find(x=>(x.company||'').toLowerCase()===p.company.toLowerCase()||(x.website||'').toLowerCase()===p.website.toLowerCase());
+ if(!existing)db.leads.push(p);
+ else {
+  if(['Contacted','Replied','Qualified','Proposal sent','Won'].includes(p.stage)&&['New','Researching','Draft prepared','Approved'].includes(existing.stage))existing.stage=p.stage;
+  if(!existing.contact)existing.contact=p.contact;
+  if(!existing.website)existing.website=p.website;
+  if(!existing.location)existing.location=p.location;
+  if(!(existing.notes||'').includes('11 Dec 2026 dashboard reconciliation'))existing.notes=(existing.notes||'')+' [11 Dec 2026 dashboard reconciliation] '+p.notes;
+ }
+}
+
+const sentDec11=[
+ {company:'ALOLO Logistics LLC',recipient:'tewond09@gmail.com',status:'Sent',url:'https://mail.google.com/mail/?authuser=ovelstrabusiness@gmail.com#all/thread-f:1884302308243426271|msg-f:1884302308243426271',nextAction:'Sent 11 Dec 2026 from ovelstrabusiness@gmail.com. Subject: Capability statement support for ALOLO Logistics. Check for a reply or bounce; Sent is not confirmation of inbox delivery or reading.'},
+ {company:'B Clean Cleaning Services LLC',recipient:'british@bcleancleaningservices.com',status:'Sent',url:'https://mail.google.com/mail/?authuser=ovelstrabusiness@gmail.com#all/thread-f:1884303341718455568|msg-f:1884303345042737402',nextAction:'Sent 11 Dec 2026 from ovelstrabusiness@gmail.com. Subject: Capability statement support for B Clean Cleaning Services. Check for a reply or bounce; Sent is not confirmation of inbox delivery or reading.'},
+ {company:'NAE Cleaning Solutions',recipient:'jason.b@naecleaningsolutions.com',status:'Sent',url:'https://mail.google.com/mail/?authuser=ovelstrabusiness@gmail.com#all/thread-f:1884303535120820640|msg-f:1884303538424828430',nextAction:'Sent 11 Dec 2026 from ovelstrabusiness@gmail.com. Subject: Capability statement support for NAE Cleaning Solutions. Apollo catch-all warning noted; monitor for an actual bounce. Sent is not confirmation of inbox delivery or reading.'},
+ {company:'Marfran Cleaning LLC',recipient:'naomi@marfrancleaning.com',status:'Sent',url:'https://mail.google.com/mail/?authuser=ovelstrabusiness@gmail.com#all/thread-f:1884302310113367863|msg-f:1884302310113367863',nextAction:'Sent 11 Dec 2026 from ovelstrabusiness@gmail.com. Subject: Updating Marfran Cleaning\'s capability statement. Separate refresh opportunity; Marfran already has a public capability statement.'}
+];
+for(const item of sentDec11){
+ const row=db.outreach.find(x=>(x.company||'').toLowerCase()===item.company.toLowerCase()&&(x.recipient||'').toLowerCase()===item.recipient.toLowerCase());
+ if(!row)db.outreach.push(item);
+ else {
+  if(!['Replied','Bounced'].includes(row.status))row.status='Sent';
+  if(!row.url)row.url=item.url;
+  if(!row.nextAction)row.nextAction=item.nextAction;
+ }
+}
+
+const activityDec11=[
+ 'Six-prospect decision-maker shortlist refined on 11 Dec 2026, prioritising fit and documented buying signals over a larger ten-name list. Priority prospects: ALOLO Logistics, B Clean Cleaning Services and NAE Cleaning Solutions. Maids2Shine and Dazzle & Shine held in reserve. Marfran is treated separately as a capability-statement refresh opportunity because it already has a public capability statement.',
+ 'Four personalised emails sent on 11 Dec 2026 from the dedicated Ovelstra mailbox: ALOLO Logistics, B Clean Cleaning Services and NAE Cleaning Solutions (three priority first-contact offers), plus Marfran Cleaning (separate refresh offer). Gmail Sent records are linked in the Outreach tracker. No reply, paid client or payment is confirmed by this send record.',
+ 'Ovelstra sender-separation rule confirmed: all Ovelstra drafts and sends must use ovelstrabusiness@gmail.com. HIS RISEN FILMS email remains a separate business account and must not be used for Ovelstra correspondence.',
+ 'Ovelstra public website is live at https://ovelstra-business-studio.onrender.com. The site includes service information and illustrative capability-statement/company-profile samples; samples are examples, not client deliverables.',
+ 'Response plan agreed: monitor ovelstrabusiness@gmail.com daily, manually review responses on Monday 14 Dec 2026, and prepare reply drafts for founder approval. Reply monitoring automation is set to draft only; no automatic sending.',
+ 'Outreach count reconciled on 11 Dec 2026: 20 total campaign messages sent/attempted across 7, 9, 10 and 11 Dec; 18 currently have no immediate bounce notice and 2 are known hard bounces. No-bounce status does not prove inbox delivery or reading. NAE contact had an Apollo catch-all warning and should be watched for a bounce.'
+];
+for(const text of activityDec11){
+ if(!db.activity.some(x=>x.date==='2026-12-11'&&x.text===text))db.activity.push({date:'2026-12-11',text});
+}
+if(!db.analyticsEvents.some(x=>x.eventKey==='verified:outreach:2026-12-11:four-sent')){
+ db.analyticsEvents.push({eventKey:'verified:outreach:2026-12-11:four-sent',date:'2026-12-11',type:'outreach_attempt',count:4,detail:'Four personalised messages sent from Ovelstra Gmail: ALOLO Logistics, B Clean Cleaning Services, NAE Cleaning Solutions and Marfran (separate refresh opportunity).'});
+}
+if(!db.analyticsEvents.some(x=>x.eventKey==='verified:leads:2026-12-11:six-shortlist')){
+ db.analyticsEvents.push({eventKey:'verified:leads:2026-12-11:six-shortlist',date:'2026-12-11',type:'lead_added',count:6,detail:'Six-prospect shortlist recorded: three priority contacts sent, two reserve candidates, and Marfran as a separate refresh opportunity.'});
+}
 
 // Persist the one-time reconciliation into this browser's existing workspace.
 // This merges into the user's prior localStorage data; it does not clear site storage.
