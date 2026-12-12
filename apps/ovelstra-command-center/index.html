@@ -97,7 +97,7 @@
   <div class="aside-bottom"><strong>Founder workspace</strong>Private records stay in this browser. Export a backup regularly.</div>
 </aside>
 <main>
-<header class="topbar"><div class="crumb">OVELSTRA <span class="muted">/</span> <strong id="crumb">Overview</strong></div><div class="top-right"><span class="pill ok">LOCAL WORKSPACE</span><span class="pill">V8 · 11 DEC 2026</span><div class="avatar">F</div></div></header>
+<header class="topbar"><div class="crumb">OVELSTRA <span class="muted">/</span> <strong id="crumb">Overview</strong></div><div class="top-right"><span class="pill ok">LOCAL WORKSPACE</span><span class="pill">V9 · 12 DEC 2026</span><div class="avatar">F</div></div></header>
 <div class="content">
 <section id="page-overview" class="section active">
   <div class="page-head"><div><div class="eyebrow">Business operations</div><h1>Good day. Welcome to Ovelstra.</h1><p>Your business at a glance: prospects, client work, money received and next actions.</p></div><div class="actions"><button class="btn" onclick="exportBackup()">↓ Backup data</button><button class="btn" onclick="document.getElementById('backup-input').click()">↑ Restore backup</button><input id="backup-input" type="file" accept="application/json,.json" class="hidden" onchange="importBackup(this)"><button class="btn primary" onclick="showPage('leads');toggleForm('lead-form')">＋ Add prospect</button></div></div>
@@ -153,7 +153,7 @@
       <div class="rowitem"><div><b>Ovelstra business email</b><small>Use ovelstrabusiness@gmail.com exclusively for Ovelstra. HIS RISEN FILMS email remains separate; never send Ovelstra outreach from the film account.</small></div><span class="tag green">Complete</span></div>
       <div class="rowitem"><div><b>December outreach campaign</b><small>20 messages sent/attempted across the campaign; 18 have no immediate bounce notice and 2 bounced. Four more sent on 11 Dec: ALOLO, B Clean, NAE and Marfran (refresh offer). No prospect reply or payment is confirmed.</small></div><span class="tag blue">Awaiting replies</span></div>
       <div class="rowitem"><div><b>Six-prospect decision-maker shortlist</b><small>Priority outreach sent to ALOLO Logistics, B Clean Cleaning Services and NAE Cleaning Solutions. Maids2Shine and Dazzle & Shine remain research reserves. Marfran is a separate refresh opportunity because it already has a public capability statement.</small></div><span class="tag blue">3 priority contacted</span></div>
-      <div class="rowitem"><div><b>Response monitoring</b><small>Check Ovelstra Gmail daily; Monday 14 Dec is the first planned manual review. Reply-monitoring automation prepares drafts only and never sends without approval.</small></div><span class="tag blue">Monitoring</span></div>
+      <div class="rowitem"><div><b>Response monitoring</b><small>Last checked 12 Dec: no new human prospect replies. The four 11 Dec contacts (ALOLO, B Clean, NAE and Marfran) were checked individually; each thread contains only our outgoing message. Reply-monitoring automation is active; next check Sunday 13 Dec around 8 AM Lagos. Manual review remains planned for Monday 14 Dec. Drafts only; never auto-send.</small></div><span class="tag blue">Monitoring</span></div>
       <div class="rowitem"><div><b>Eight follow-ups scheduled</b><small>Housekeeping 4U, JSM, Expo, Caring, Mely's, Divine, TCP America and SOTA Clean — 14 Dec at 9:00 AM Lagos.</small></div><span class="tag blue">Scheduled</span></div>
       <div class="rowitem"><div><b>Three newer follow-ups scheduled</b><small>Allen's Building Maintenance, East Coast Industrial Services and Versa Facility's CORP — 16 Dec at 9:00 AM Lagos.</small></div><span class="tag blue">Scheduled</span></div>
       <div class="rowitem"><div><b>Alternate contact routes verified</b><small>JSM general inbox: info@jsmcommercialservices.com. Clean King general inbox: info@cleanking.org. Original bounced messages remain logged; no resend made.</small></div><span class="tag green">Verified</span></div>
@@ -258,7 +258,7 @@
  </div>
  <div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Activity log</h3><button class="btn small" onclick="exportBackup()">Export backup</button></div><div class="rows" id="activity-log"></div></div>
 </section>
-<div class="footer-note">Ovelstra Business Studio · Working brand pending CAC and trademark clearance · V8 browser workspace · No live sync to Gmail, Apollo or Raenest · Do not enter sensitive login or banking credentials.</div>
+<div class="footer-note">Ovelstra Business Studio · Working brand pending CAC and trademark clearance · V9 browser workspace · No live sync to Gmail, Apollo or Raenest · Do not enter sensitive login or banking credentials.</div>
 </div></main></div>
 <script>
 const KEY='ovelstra_cc_v1';
@@ -528,6 +528,17 @@ if(!db.analyticsEvents.some(x=>x.eventKey==='verified:leads:2026-12-11:six-short
  db.analyticsEvents.push({eventKey:'verified:leads:2026-12-11:six-shortlist',date:'2026-12-11',type:'lead_added',count:6,detail:'Six-prospect shortlist recorded: three priority contacts sent, two reserve candidates, and Marfran as a separate refresh opportunity.'});
 }
 
+
+// 12 Dec 2026: manual response check for the complete recent Ovelstra outreach set.
+if(!Array.isArray(db.activity))db.activity=[];
+const dec12Review=[
+ '12 Dec 2026 inbox review: checked Ovelstra Gmail only. No new human prospect replies or enquiries found. The inbox contains only older 7 Dec delivery failures and Google account notifications; no new prospect inbound appears in the mailbox.',
+ '12 Dec 2026 individual follow-up check: reviewed the four 11 Dec prospect threads—ALOLO Logistics (Tewodros Wondimagegn), B Clean Cleaning Services (British Cooper), NAE Cleaning Solutions (Jason Behn) and Marfran Cleaning (Naomi Scales). Each thread still contains only the outgoing Ovelstra message; no reply is recorded. Sent status does not prove inbox delivery or reading.',
+ '12 Dec 2026 monitoring: Ovelstra reply-review automation is active again and scheduled for its next check on Sunday 13 Dec around 8:00 AM Lagos. Manual response review remains planned for Monday 14 Dec. The automation may prepare reply drafts but must not send them.'
+];
+for(const text of dec12Review){
+ if(!db.activity.some(x=>x.date==='2026-12-12'&&x.text===text))db.activity.push({date:'2026-12-12',text});
+}
 // Persist the one-time reconciliation into this browser's existing workspace.
 // This merges into the user's prior localStorage data; it does not clear site storage.
 try {
