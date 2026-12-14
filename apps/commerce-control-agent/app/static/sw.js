@@ -8,8 +8,8 @@ self.addEventListener("push", (event) => {
   const title = data.title || "Commerce Control";
   const options = {
     body: data.body || "There is a new commerce update.",
-    icon: "/icons/icon-192.png",
-    badge: "/icons/icon-192.png",
+    icon: "/icons/icon.svg",
+    badge: "/icons/icon.svg",
     tag: data.tag || "commerce-control-alert",
     renotify: true,
     data: { url: data.url || "/" }
