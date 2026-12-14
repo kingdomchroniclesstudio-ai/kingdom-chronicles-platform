@@ -60,6 +60,10 @@ Printful: set PRINTFUL_WEBHOOK_SECRET_HEX to the hexadecimal secret key associat
 - A successful Paystack charge event is distinct from a payout/settlement reaching the business bank account.
 - Configure HTTPS before adding real webhook URLs.
 
+## Owner notifications
+
+Email alerts to the owner's inbox will be primary. Browser push from an installable dashboard/PWA on Android will be secondary. Email will use the new retail brand's verified sending domain, never the Ovelstra or HIS RISEN sender identities. Both channels require configuration and user consent where applicable. Telegram is not part of the selected design.
+
 ## Hosting
 
 Render deployment is intentionally not configured in this first commit. A durable PostgreSQL plan, hosting budget, secrets and production notification route must be chosen before creating billable resources. Render free Postgres databases expire after 30 days and free web services are not intended for production commerce.
