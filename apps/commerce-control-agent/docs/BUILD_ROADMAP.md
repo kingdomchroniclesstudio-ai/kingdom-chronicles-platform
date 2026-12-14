@@ -39,7 +39,10 @@ Release gate: no live orders until payment verification, refund policy, customer
 Release gate: no customer-facing delivery estimate until product-specific routes and sample quality have been checked.
 
 ## Phase 4 — Owner notifications and customer support
-Choose email or Telegram; notify owner of payments, order failures, shipment/tracking and exceptions; create daily sales and fulfilment brief; add FAQ support drafts and approval queue; set privacy controls and retention policy.
+- Primary: owner email alerts to the owner's existing inbox, sent using a separate sender address on the new retail brand's verified domain.
+- Secondary: installable dashboard/PWA with Android browser push notifications using a service worker, VAPID keys and an approved device subscription.
+- Telegram is not part of the selected design.
+- Notify owner about successful payments, order failures, shipment/tracking and exceptions; create daily sales and fulfilment briefs; add FAQ support drafts and an approval queue; set privacy controls and retention policy.
 
 ## Phase 5 — Marketing automation
 1. Establish brand identity and separate social accounts.
