@@ -9,13 +9,13 @@
 - Automation: signed provider webhooks first; a background worker/queue can be added for retries and longer tasks.
 - Marketing: Metricool for organic scheduling and analytics after a separate brand and social accounts exist.
 - Paid ads: Meta Marketing API only after business/ad account permissions are approved.
-- Notifications: email or Telegram after the owner chooses a channel and credentials are configured.
+- Notifications: Resend owner email plus Android/browser Web Push using VAPID; both channels remain inactive until secrets and owner/device settings are configured.
 - AI layer: optional model API for classification, copy drafts and analysis; deterministic event handling remains the source of truth for money and order state.
 
 ## Phase 1 — Monitoring foundation (this commit)
-Protected dashboard and health endpoint; PostgreSQL/SQLite data model; signature verification for Paystack, WooCommerce and Printful; event deduplication; basic payment/order/fulfilment alerts; approval record structure; connector readiness view; customer-data minimisation.
+Protected dashboard and health endpoint; PostgreSQL/SQLite data model; signature verification for Paystack, WooCommerce and Printful; event deduplication; basic payment/order/fulfilment alerts; approval record structure; connector readiness view; customer-data minimisation; Resend email adapter; VAPID push subscription storage; PWA manifest/service worker; notification delivery ledger and tests.
 
-Not yet enabled: live integrations, order submission, customer notifications, AI API calls, publishing, ad buying, refunds or payouts.
+Not yet enabled: live shop integrations, order submission, customer notifications to buyers, AI API calls, publishing, ad buying, refunds or payouts. Owner notification channels still need secrets, a verified sender domain and a device subscription.
 
 ## Phase 2 — Connect store and payments
 1. Create a separate WooCommerce store and owner-controlled administrator account.
@@ -39,8 +39,9 @@ Release gate: no live orders until payment verification, refund policy, customer
 Release gate: no customer-facing delivery estimate until product-specific routes and sample quality have been checked.
 
 ## Phase 4 — Owner notifications and customer support
-- Primary: owner email alerts to the owner's existing inbox, sent using a separate sender address on the new retail brand's verified domain.
-- Secondary: installable dashboard/PWA with Android browser push notifications using a service worker, VAPID keys and an approved device subscription.
+- Implemented in the monitoring prototype: Resend email adapter, owner email configuration, VAPID browser-push subscription endpoints, PWA manifest/service worker, notification delivery records and tests.
+- Still required before activation: verify the new retail brand's sender domain in Resend, add the API key and owner inbox, generate/store VAPID keys, install the dashboard on Android and grant notification permission.
+- Next: add daily sales and fulfilment briefs, FAQ support drafts and an approval queue; set privacy controls and retention policy.
 - Telegram is not part of the selected design.
 - Notify owner about successful payments, order failures, shipment/tracking and exceptions; create daily sales and fulfilment briefs; add FAQ support drafts and an approval queue; set privacy controls and retention policy.
 
