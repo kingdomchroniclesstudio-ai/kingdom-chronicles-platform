@@ -248,7 +248,7 @@
     const pushButton = $("push-toggle");
     pushButton.disabled = !config.push_enabled || !("serviceWorker" in navigator) || !("Notification" in window);
     pushButton.textContent = activePushSubscription ? "Disable push on this device" :
-      (Notification.permission === "denied" ? "Change browser permission" : "Enable push on this device");
+      (("Notification" in window && Notification.permission === "denied") ? "Change browser permission" : "Enable push on this device");
 
     $("notification-deliveries").replaceChildren();
     if (!notificationStatus.recent_deliveries.length) {
