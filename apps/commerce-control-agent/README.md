@@ -62,7 +62,23 @@ Printful: set PRINTFUL_WEBHOOK_SECRET_HEX to the hexadecimal secret key associat
 
 ## Owner notifications
 
-Email alerts to the owner's inbox will be primary. Browser push from an installable dashboard/PWA on Android will be secondary. Email will use the new retail brand's verified sending domain, never the Ovelstra or HIS RISEN sender identities. Both channels require configuration and user consent where applicable. Telegram is not part of the selected design.
+Email alerts to the owner's inbox are primary. Android/browser push from the installable dashboard/PWA is secondary.
+
+Required environment variables:
+
+- `RESEND_API_KEY`: a Resend sending API key.
+- `ALERT_EMAIL_FROM`: a sender on the new retail brand's verified domain.
+- `ALERT_EMAIL_TO`: the owner's Gmail/inbox destination.
+- `VAPID_PUBLIC_KEY`: the public application-server key used by the browser.
+- `VAPID_PRIVATE_KEY`: the corresponding private key or the path to a protected PEM secret file.
+- `VAPID_SUBJECT`: a contact URI such as `mailto:alerts@yourbranddomain.com`.
+- `APP_PUBLIC_URL`: the HTTPS dashboard address included in owner alerts.
+
+Never use the Ovelstra or HIS RISEN sender identities for the retail brand. Never commit Resend or VAPID secrets to Git. The browser push public key is safe to expose to authenticated dashboard clients; the private key is not. The dashboard has an explicit button so the owner can grant browser notification permission and register that device. On Android, open the dashboard in Chrome and use the browser menu to install/add it to the home screen.
+
+New webhook alerts are queued as background delivery tasks. Email requests use Resend's HTTPS API and an idempotency key; push delivery uses the Web Push protocol with VAPID. Delivery results and invalid/expired push subscriptions are recorded. A channel stays inactive until its credentials and destination/device subscription are configured.
+
+Telegram is not part of the selected design.
 
 ## Hosting
 
