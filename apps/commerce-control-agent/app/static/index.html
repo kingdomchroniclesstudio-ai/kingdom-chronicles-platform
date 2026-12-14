@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <title>Commerce Control Agent</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1020; --panel:#141c2d; --line:#26354e; --ink:#eef3fb; --muted:#94a3b8; --accent:#9ab8ff; --good:#70d7ac; --warn:#ffd28a; --bad:#ff9a9a; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:radial-gradient(ellipse at top left,#1a2941 0,transparent 48%),var(--bg); color:var(--ink); font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif; }
+    .wrap { max-width:1180px; margin:auto; padding:28px 20px 56px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:18px; margin-bottom:28px; }
+    .eyebrow { color:var(--accent); font-size:11px; letter-spacing:.16em; text-transform:uppercase; font-weight:700; }
+    h1 { margin:5px 0 0; font-size:clamp(25px,4vw,36px); letter-spacing:-.04em; }
+    .sub { color:var(--muted); margin-top:4px; }
+    .pill { border:1px solid #315b4d; color:var(--good); background:#133027; padding:7px 11px; border-radius:999px; font-size:12px; white-space:nowrap; }
+    .grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:13px; }
+    .panel,.metric { background:linear-gradient(145deg,rgba(26,37,57,.97),rgba(17,25,40,.97)); border:1px solid var(--line); border-radius:16px; }
+    .metric { padding:18px; min-height:112px; }
+    .metric .label { color:var(--muted); font-size:12px; }
+    .metric .value { font-size:27px; font-weight:750; letter-spacing:-.04em; margin-top:10px; overflow-wrap:anywhere; }
+    .section { display:grid; grid-template-columns:1.25fr .75fr; gap:14px; margin-top:15px; }
+    .panel { padding:18px; min-width:0; }
+    h2 { margin:0 0 14px; font-size:16px; }
+    .muted { color:var(--muted); }
+    .list { display:grid; gap:9px; }
+    .item { padding:12px 13px; border:1px solid var(--line); border-radius:12px; background:rgba(10,16,29,.35); }
+    .itemtop { display:flex; justify-content:space-between; gap:12px; align-items:center; }
+    .tag { border-radius:999px; padding:3px 8px; font-size:10px; text-transform:uppercase; letter-spacing:.08em; background:#26344a; color:#c2d0e4; }
+    .tag.success { color:var(--good); background:#15382c; }
+    .tag.warning { color:var(--warn); background:#47351c; }
+    .small { font-size:12px; color:var(--muted); margin-top:5px; overflow-wrap:anywhere; }
+    .connectors { display:grid; gap:10px; }
+    .connector { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
+    .connector:last-child { border:0; }
+    .status { font-size:11px; color:var(--warn); }
+    .status.ready { color:var(--good); }
+    .notice { margin:16px 0; border:1px solid #62502c; background:#2c2517; color:#f5ddb0; border-radius:12px; padding:12px 14px; font-size:13px; }
+    button { border:1px solid #42597b; background:#263a5c; color:#f6f8ff; padding:8px 11px; border-radius:9px; cursor:pointer; font:inherit; font-size:12px; }
+    button:hover { background:#324c75; }
+    .auth { display:flex; gap:8px; align-items:center; }
+    input { width:210px; max-width:42vw; background:#0c1424; color:var(--ink); border:1px solid var(--line); border-radius:9px; padding:9px 11px; }
+    .footer { color:var(--muted); font-size:11px; margin-top:22px; }
+    @media(max-width:800px) { .grid{grid-template-columns:repeat(2,minmax(0,1fr));}.section{grid-template-columns:1fr;}header{align-items:flex-start;flex-direction:column}.auth{width:100%}input{flex:1;max-width:none;} }
+    @media(max-width:420px) { .wrap{padding:20px 13px 40px}.metric{padding:14px}.metric .value{font-size:22px;} }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Independent retail operations</div>
+      <h1>Commerce Control Agent</h1>
+      <div class="sub">One place for orders, payments, fulfilment and marketing operations.</div>
+    </div>
+    <div class="auth">
+      <span id="connection" class="pill">Not connected</span>
+      <input id="token" type="password" autocomplete="off" placeholder="Dashboard access token" aria-label="Dashboard access token">
+      <button id="connect">Connect</button>
+    </div>
+  </header>
+
+  <div class="notice"><strong>Prototype mode.</strong> This dashboard is not yet connected to a live shop, payment account or fulfilment account. Do not use it to accept live customer orders.</div>
+
+  <section class="grid" aria-label="Commerce metrics">
+    <div class="metric"><div class="label">Successful payments</div><div class="value" id="payments">—</div></div>
+    <div class="metric"><div class="label">Gross payments recorded</div><div class="value" id="gross">—</div></div>
+    <div class="metric"><div class="label">Open alerts</div><div class="value" id="alerts-count">—</div></div>
+    <div class="metric"><div class="label">Pending approvals</div><div class="value" id="approvals-count">—</div></div>
+  </section>
+
+  <section class="section">
+    <div class="panel"><h2>Recent activity</h2><div class="list" id="events"><div class="muted">Connect to load activity.</div></div></div>
+    <div class="panel"><h2>Agent notifications</h2><div class="list" id="alerts"><div class="muted">Connect to load alerts.</div></div></div>
+  </section>
+  <section class="section">
+    <div class="panel"><h2>Connected systems</h2><div class="connectors" id="connectors"><div class="muted">Connect to inspect integration readiness.</div></div></div>
+    <div class="panel"><h2>Approval queue</h2><div class="list" id="approvals"><div class="muted">No approval data loaded.</div></div></div>
+  </section>
+  <div class="footer">Commerce Control Agent · Phase 1 foundation · Financial actions and advertising spend remain approval-gated.</div>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const tokenField = $("token");
+  const saved = sessionStorage.getItem("commerceDashboardToken");
+  if (saved) tokenField.value = saved;
+
+  async function api(path, options = {}) {
+    const token = tokenField.value.trim();
+    const response = await fetch(path, {
+      ...options,
+      headers: { "Content-Type": "application/json", "X-Dashboard-Token": token, ...(options.headers || {}) }
+    });
+    if (response.status === 401 || response.status === 503) throw new Error("Access denied or dashboard not configured.");
+    if (!response.ok) throw new Error("Request failed (" + response.status + ").");
+    return response.json();
+  }
+
+  function node(tag, text, className) {
+    const el = document.createElement(tag);
+    el.textContent = text || "";
+    if (className) el.className = className;
+    return el;
+  }
+
+  function money(totals) {
+    const entries = Object.entries(totals || {});
+    if (!entries.length) return "—";
+    return entries.map(([currency, amount]) => currency + " " + Number(amount).toLocaleString(undefined, {minimumFractionDigits:2,maximumFractionDigits:2})).join(" · ");
+  }
+
+  async function refresh() {
+    const [summary, events, alerts, connectors, approvals] = await Promise.all([
+      api("/api/summary"), api("/api/events?limit=12"), api("/api/alerts?limit=10"),
+      api("/api/connectors"), api("/api/approvals")
+    ]);
+    $("payments").textContent = summary.successful_payments_count;
+    $("gross").textContent = money(summary.gross_payments_by_currency);
+    $("alerts-count").textContent = summary.open_alerts;
+    $("approvals-count").textContent = summary.pending_approvals;
+
+    $("events").replaceChildren();
+    if (!events.length) $("events").append(node("div", "No commerce events received yet.", "muted"));
+    events.forEach(ev => {
+      const item = node("div", "");
+      item.className = "item";
+      const top = node("div", "");
+      top.className = "itemtop";
+      top.append(node("strong", ev.source + " · " + ev.event_type));
+      top.append(node("span", ev.status, "tag"));
+      item.append(top);
+      item.append(node("div", ev.external_id + " · " + (ev.received_at || ""), "small"));
+      $("events").append(item);
+    });
+
+    $("alerts").replaceChildren();
+    if (!alerts.length) $("alerts").append(node("div", "No alerts yet. Verified events will appear here.", "muted"));
+    alerts.forEach(alert => {
+      const item = node("div", "");
+      item.className = "item";
+      const top = node("div", "");
+      top.className = "itemtop";
+      top.append(node("strong", alert.title));
+      top.append(node("span", alert.severity, "tag " + (alert.severity === "success" ? "success" : alert.severity === "warning" ? "warning" : "")));
+      item.append(top);
+      item.append(node("div", alert.message, "small"));
+      if (!alert.acknowledged) {
+        const button = node("button", "Acknowledge");
+        button.style.marginTop = "9px";
+        button.addEventListener("click", async () => {
+          await api("/api/alerts/" + alert.id + "/acknowledge", {method:"POST"});
+          refresh();
+        });
+        item.append(button);
+      }
+      $("alerts").append(item);
+    });
+
+    $("connectors").replaceChildren();
+    connectors.connectors.forEach(conn => {
+      const row = node("div", "");
+      row.className = "connector";
+      const label = node("div", "");
+      label.append(node("strong", conn.name));
+      label.append(node("div", conn.purpose, "small"));
+      row.append(label);
+      row.append(node("span", conn.configured ? "Configured" : "Not connected", "status" + (conn.configured ? " ready" : "")));
+      $("connectors").append(row);
+    });
+
+    $("approvals").replaceChildren();
+    if (!approvals.length) $("approvals").append(node("div", "No actions are waiting for approval.", "muted"));
+    approvals.forEach(approval => {
+      const item = node("div", "");
+      item.className = "item";
+      item.append(node("strong", approval.summary));
+      item.append(node("div", approval.action_type + " · " + approval.status, "small"));
+      $("approvals").append(item);
+    });
+    $("connection").textContent = "Connected · " + summary.environment;
+  }
+
+  $("connect").addEventListener("click", async () => {
+    sessionStorage.setItem("commerceDashboardToken", tokenField.value.trim());
+    try { await refresh(); }
+    catch (error) { $("connection").textContent = "Connection failed"; alert(error.message); }
+  });
+  if (saved) refresh().catch(() => { $("connection").textContent = "Reconnect required"; });
+})();
+</script>
+</body>
+</html>
