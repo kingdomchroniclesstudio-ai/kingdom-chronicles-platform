@@ -74,6 +74,8 @@ Required environment variables:
 - `VAPID_SUBJECT`: a contact URI such as `mailto:alerts@yourbranddomain.com`.
 - `APP_PUBLIC_URL`: the HTTPS dashboard address included in owner alerts.
 
+For a new push-key pair, install the project dependencies and run `vapid --gen`; the VAPID tool documents `vapid --applicationServerKey` for printing the browser public key. Store the private PEM outside Git (for example, as a protected host secret file) and set `VAPID_PRIVATE_KEY` to its file path. A VAPID key pair must remain stable: rotating it requires browsers to subscribe again.
+
 Never use the Ovelstra or HIS RISEN sender identities for the retail brand. Never commit Resend or VAPID secrets to Git. The browser push public key is safe to expose to authenticated dashboard clients; the private key is not. The dashboard has an explicit button so the owner can grant browser notification permission and register that device. On Android, open the dashboard in Chrome and use the browser menu to install/add it to the home screen.
 
 New webhook alerts are queued as background delivery tasks. Email requests use Resend's HTTPS API and an idempotency key; push delivery uses the Web Push protocol with VAPID. Delivery results and invalid/expired push subscriptions are recorded. A channel stays inactive until its credentials and destination/device subscription are configured.
