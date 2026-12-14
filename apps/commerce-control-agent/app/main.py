@@ -10,11 +10,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request
+from urllib.parse import urlsplit
 from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy import DateTime, ForeignKey, Integer, JSON, String, Text, UniqueConstraint, create_engine, func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
+
+from app.notifications import normalize_push_subscription, send_resend_email, send_web_push
 
 
 APP_DIR = Path(__file__).resolve().parent
@@ -86,6 +89,31 @@ class Approval(Base):
     status: Mapped[str] = mapped_column(String(24), default="pending", index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class PushSubscription(Base):
+    __tablename__ = "push_subscriptions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    endpoint: Mapped[str] = mapped_column(Text, unique=True)
+    p256dh: Mapped[str] = mapped_column(String(256))
+    auth: Mapped[str] = mapped_column(String(128))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class NotificationDelivery(Base):
+    __tablename__ = "notification_deliveries"
+    __table_args__ = (UniqueConstraint("alert_id", "channel", name="uq_notification_alert_channel"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    alert_id: Mapped[int] = mapped_column(ForeignKey("alerts.id"), index=True)
+    channel: Mapped[str] = mapped_column(String(24))
+    status: Mapped[str] = mapped_column(String(24), default="pending", index=True)
+    provider_reference: Mapped[str | None] = mapped_column(String(180), nullable=True)
+    error_message: Mapped[str | None] = mapped_column(String(400), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 def get_db():
@@ -218,6 +246,132 @@ def derive_event_alert(db: Session, event: WebhookEvent, payload: dict[str, Any]
     event.status = "processed"
 
 
+def _get_delivery_record(db: Session, alert_id: int, channel: str) -> NotificationDelivery | None:
+    delivery = db.query(NotificationDelivery).filter_by(alert_id=alert_id, channel=channel).first()
+    if delivery and delivery.status in {"sent", "not_configured"}:
+        return None
+    if not delivery:
+        delivery = NotificationDelivery(alert_id=alert_id, channel=channel, status="pending")
+        db.add(delivery)
+        db.flush()
+    return delivery
+
+
+def deliver_alert_notifications(alert_id: int) -> None:
+    """Deliver one owner alert through configured channels and persist each outcome."""
+    db = SessionLocal()
+    try:
+        alert = db.get(Alert, alert_id)
+        if not alert:
+            return
+
+        public_url = os.getenv("APP_PUBLIC_URL", "").strip()
+        email_message = alert.message
+        if public_url:
+            email_message += f"\n\nOpen Commerce Control: {public_url}"
+        email_delivery = _get_delivery_record(db, alert.id, "email")
+        if email_delivery:
+            api_key = os.getenv("RESEND_API_KEY", "").strip()
+            sender = os.getenv("ALERT_EMAIL_FROM", "").strip()
+            recipient = os.getenv("ALERT_EMAIL_TO", "").strip()
+            if not all((api_key, sender, recipient)):
+                email_delivery.status = "not_configured"
+                email_delivery.error_message = "Sender domain, API key or owner inbox is not configured."
+            else:
+                db.commit()
+                try:
+                    provider_id = send_resend_email(
+                        api_key=api_key,
+                        from_address=sender,
+                        recipient=recipient,
+                        subject=f"[Commerce Control] {alert.title}",
+                        message=email_message,
+                        idempotency_key=f"commerce-alert-{alert.id}",
+                    )
+                    email_delivery.status = "sent"
+                    email_delivery.provider_reference = provider_id[:180]
+                    email_delivery.error_message = None
+                    email_delivery.sent_at = utcnow()
+                except Exception as exc:
+                    email_delivery.status = "failed"
+                    email_delivery.error_message = str(exc)[:400]
+            db.commit()
+
+        push_delivery = _get_delivery_record(db, alert.id, "push")
+        if push_delivery:
+            public_key = os.getenv("VAPID_PUBLIC_KEY", "").strip()
+            private_key = os.getenv("VAPID_PRIVATE_KEY", "").strip()
+            subject = os.getenv("VAPID_SUBJECT", "").strip()
+            subscriptions = db.query(PushSubscription).all()
+            if not all((public_key, private_key, subject)):
+                push_delivery.status = "not_configured"
+                push_delivery.error_message = "VAPID keys/contact are not configured."
+            elif not subscriptions:
+                push_delivery.status = "not_configured"
+                push_delivery.error_message = "No browser device has enabled push notifications."
+            else:
+                db.commit()
+                sent_count = 0
+                failures: list[str] = []
+                push_payload = {
+                    "title": alert.title,
+                    "body": alert.message,
+                    "url": "/",
+                    "tag": f"commerce-alert-{alert.id}",
+                }
+                for subscription in subscriptions:
+                    try:
+                        send_web_push(
+                            subscription={
+                                "endpoint": subscription.endpoint,
+                                "p256dh": subscription.p256dh,
+                                "auth": subscription.auth,
+                            },
+                            payload=push_payload,
+                            vapid_private_key=private_key,
+                            vapid_subject=subject,
+                        )
+                        sent_count += 1
+                    except Exception as exc:
+                        response = getattr(exc, "response", None)
+                        status_code = getattr(response, "status_code", None) or getattr(response, "status", None)
+                        if status_code in (404, 410):
+                            db.delete(subscription)
+                        else:
+                            failures.append(type(exc).__name__)
+                if sent_count:
+                    push_delivery.status = "sent"
+                    push_delivery.sent_at = utcnow()
+                    push_delivery.error_message = (
+                        f"{len(failures)} device(s) failed." if failures else None
+                    )
+                else:
+                    push_delivery.status = "failed"
+                    push_delivery.error_message = (
+                        "Push service could not deliver to any registered device."
+                        + (f" Errors: {', '.join(failures[:3])}" if failures else "")
+                    )[:400]
+            db.commit()
+    finally:
+        db.close()
+
+
+def deliver_event_notifications_for_event(event_id: int) -> None:
+    db = SessionLocal()
+    try:
+        alert_ids = [
+            row[0] for row in db.query(Alert.id).filter(Alert.event_id == event_id).all()
+        ]
+    finally:
+        db.close()
+    for alert_id in alert_ids:
+        try:
+            deliver_alert_notifications(alert_id)
+        except Exception:
+            # A notification outage must not change a provider webhook's accepted result.
+            continue
+
+
 def store_event(
     source: str,
     event_type: str,
@@ -281,6 +435,25 @@ def health() -> dict[str, str]:
 @app.get("/")
 def index() -> FileResponse:
     return FileResponse(STATIC_INDEX)
+
+
+@app.get("/manifest.webmanifest")
+def pwa_manifest() -> FileResponse:
+    return FileResponse(APP_DIR / "static" / "manifest.webmanifest", media_type="application/manifest+json")
+
+
+@app.get("/sw.js")
+def service_worker() -> FileResponse:
+    return FileResponse(
+        APP_DIR / "static" / "sw.js",
+        media_type="application/javascript",
+        headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"},
+    )
+
+
+@app.get("/icons/icon.svg")
+def pwa_icon() -> FileResponse:
+    return FileResponse(APP_DIR / "static" / "icons" / "icon.svg", media_type="image/svg+xml")
 
 
 @app.get("/api/summary", dependencies=[Depends(require_dashboard_token)])
@@ -403,8 +576,8 @@ def connector_status() -> dict[str, Any]:
             {"name": "Paystack", "configured": bool(os.getenv("PAYSTACK_WEBHOOK_SECRET") or os.getenv("PAYSTACK_SECRET_KEY")), "purpose": "Payment events"},
             {"name": "WooCommerce", "configured": bool(os.getenv("WOO_WEBHOOK_SECRET")), "purpose": "Store orders and product events"},
             {"name": "Printful", "configured": bool(os.getenv("PRINTFUL_WEBHOOK_SECRET_HEX")), "purpose": "Production and shipment events"},
-            {"name": "Email alerts", "configured": bool(os.getenv("RESEND_API_KEY") and os.getenv("ALERT_EMAIL_TO")), "purpose": "Owner email notifications"},
-            {"name": "Browser push", "configured": bool(os.getenv("VAPID_PUBLIC_KEY") and os.getenv("VAPID_PRIVATE_KEY")), "purpose": "Installable dashboard notifications (subscription flow still required)"},
+            {"name": "Email alerts", "configured": bool(os.getenv("RESEND_API_KEY") and os.getenv("ALERT_EMAIL_TO") and os.getenv("ALERT_EMAIL_FROM")), "purpose": "Owner email notifications via the retail brand's sender domain"},
+            {"name": "Browser push", "configured": bool(os.getenv("VAPID_PUBLIC_KEY") and os.getenv("VAPID_PRIVATE_KEY") and os.getenv("VAPID_SUBJECT")), "purpose": "Android/browser push (device permission and subscription required)"},
             {"name": "AI provider", "configured": bool(os.getenv("OPENAI_API_KEY")), "purpose": "Drafts and analysis (future phase)"},
             {"name": "Social publishing", "configured": bool(os.getenv("METRICOOL_BRAND_ID")), "purpose": "Content scheduling (future phase)"},
             {"name": "Paid advertising", "configured": bool(os.getenv("META_ACCESS_TOKEN") and os.getenv("META_AD_ACCOUNT_ID")), "purpose": "Campaign insights and approved ad operations (future phase)"},
@@ -412,8 +585,77 @@ def connector_status() -> dict[str, Any]:
     }
 
 
+@app.get("/api/notifications/config", dependencies=[Depends(require_dashboard_token)])
+def notifications_config() -> dict[str, Any]:
+    push_public_key = os.getenv("VAPID_PUBLIC_KEY", "").strip()
+    push_private_key = os.getenv("VAPID_PRIVATE_KEY", "").strip()
+    push_subject = os.getenv("VAPID_SUBJECT", "").strip()
+    email_ready = bool(
+        os.getenv("RESEND_API_KEY", "").strip()
+        and os.getenv("ALERT_EMAIL_FROM", "").strip()
+        and os.getenv("ALERT_EMAIL_TO", "").strip()
+    )
+    push_ready = bool(push_public_key and push_private_key and push_subject)
+    return {
+        "email_enabled": email_ready,
+        "push_enabled": push_ready,
+        "push_public_key": push_public_key if push_ready else None,
+    }
+
+
+@app.get("/api/notifications/status", dependencies=[Depends(require_dashboard_token)])
+def notifications_status(db: Session = Depends(get_db)) -> dict[str, Any]:
+    deliveries = db.query(NotificationDelivery).order_by(NotificationDelivery.created_at.desc()).limit(12).all()
+    return {
+        "push_devices": db.query(func.count(PushSubscription.id)).scalar() or 0,
+        "recent_deliveries": [
+            {
+                "channel": row.channel,
+                "status": row.status,
+                "error": row.error_message,
+                "created_at": row.created_at.isoformat() if row.created_at else None,
+            }
+            for row in deliveries
+        ],
+    }
+
+
+@app.post("/api/push/subscribe", dependencies=[Depends(require_dashboard_token)])
+async def register_push_subscription(request: Request, db: Session = Depends(get_db)) -> dict[str, Any]:
+    try:
+        subscription = normalize_push_subscription(await request.json())
+    except (ValueError, TypeError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    row = db.query(PushSubscription).filter_by(endpoint=subscription["endpoint"]).first()
+    if row:
+        row.p256dh = subscription["p256dh"]
+        row.auth = subscription["auth"]
+        row.updated_at = utcnow()
+    else:
+        db.add(PushSubscription(**subscription))
+    db.commit()
+    return {"ok": True, "registered": True}
+
+
+@app.post("/api/push/unsubscribe", dependencies=[Depends(require_dashboard_token)])
+async def remove_push_subscription(request: Request, db: Session = Depends(get_db)) -> dict[str, Any]:
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="A JSON request body is required.")
+    endpoint = str(body.get("endpoint") or "").strip() if isinstance(body, dict) else ""
+    parsed = urlsplit(endpoint)
+    if not endpoint or len(endpoint) > 2048 or parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
+        raise HTTPException(status_code=400, detail="A valid HTTPS push endpoint is required.")
+    row = db.query(PushSubscription).filter_by(endpoint=endpoint).first()
+    if row:
+        db.delete(row)
+        db.commit()
+    return {"ok": True, "registered": False}
+
+
 @app.post("/webhooks/paystack")
-async def paystack_webhook(request: Request) -> JSONResponse:
+async def paystack_webhook(request: Request, background_tasks: BackgroundTasks) -> JSONResponse:
     raw = await request.body()
     current_secret = os.getenv("PAYSTACK_WEBHOOK_SECRET", "").strip()
     legacy_secret = os.getenv("PAYSTACK_SECRET_KEY", "").strip()
@@ -431,11 +673,13 @@ async def paystack_webhook(request: Request) -> JSONResponse:
     transaction_id = data.get("id") or data.get("reference") or hashlib.sha256(raw).hexdigest()
     external_id = f"{event_type}:{transaction_id}"
     created, event_id = store_event("paystack", event_type, external_id, payload, dict(request.headers))
+    if created and event_id is not None:
+        background_tasks.add_task(deliver_event_notifications_for_event, event_id)
     return JSONResponse({"ok": True, "duplicate": not created, "event_id": event_id})
 
 
 @app.post("/webhooks/woocommerce")
-async def woocommerce_webhook(request: Request) -> JSONResponse:
+async def woocommerce_webhook(request: Request, background_tasks: BackgroundTasks) -> JSONResponse:
     raw = await request.body()
     secret = os.getenv("WOO_WEBHOOK_SECRET", "").strip()
     signature = request.headers.get("x-wc-webhook-signature")
@@ -448,11 +692,13 @@ async def woocommerce_webhook(request: Request) -> JSONResponse:
     delivery_id = request.headers.get("x-wc-webhook-delivery-id")
     stable_id = delivery_id or f"{topic}:{payload.get('id', 'unknown')}:{payload.get('date_modified_gmt', '')}"
     created, event_id = store_event("woocommerce", topic, str(stable_id), payload, dict(request.headers))
+    if created and event_id is not None:
+        background_tasks.add_task(deliver_event_notifications_for_event, event_id)
     return JSONResponse({"ok": True, "duplicate": not created, "event_id": event_id})
 
 
 @app.post("/webhooks/printful")
-async def printful_webhook(request: Request) -> JSONResponse:
+async def printful_webhook(request: Request, background_tasks: BackgroundTasks) -> JSONResponse:
     raw = await request.body()
     secret_hex = os.getenv("PRINTFUL_WEBHOOK_SECRET_HEX", "").strip()
     signature = request.headers.get("x-pf-webhook-signature")
@@ -465,6 +711,8 @@ async def printful_webhook(request: Request) -> JSONResponse:
     event_data = payload.get("data") if isinstance(payload.get("data"), dict) else {}
     event_id = event_data.get("id") or payload.get("id") or hashlib.sha256(raw).hexdigest()
     created, stored_id = store_event("printful", event_type, f"{event_type}:{event_id}", payload, dict(request.headers))
+    if created and stored_id is not None:
+        background_tasks.add_task(deliver_event_notifications_for_event, stored_id)
     return JSONResponse({"ok": True, "duplicate": not created, "event_id": stored_id})
 
 
