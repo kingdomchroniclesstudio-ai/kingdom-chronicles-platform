@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101522">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.webmanifest">
   <title>Commerce Control Agent</title>
   <style>
     :root { color-scheme: dark; --bg:#0b1020; --panel:#141c2d; --line:#26354e; --ink:#eef3fb; --muted:#94a3b8; --accent:#9ab8ff; --good:#70d7ac; --warn:#ffd28a; --bad:#ff9a9a; }
@@ -42,6 +44,11 @@
     .auth { display:flex; gap:8px; align-items:center; }
     input { width:210px; max-width:42vw; background:#0c1424; color:var(--ink); border:1px solid var(--line); border-radius:9px; padding:9px 11px; }
     .footer { color:var(--muted); font-size:11px; margin-top:22px; }
+    .notification-line { padding:10px 0; border-bottom:1px solid var(--line); color:var(--muted); font-size:13px; }
+    .notification-line:last-of-type { border-bottom:0; }
+    .notification-line strong { color:var(--ink); }
+    .notification-help { margin-top:10px; color:var(--muted); font-size:12px; }
+    .notification-button { margin-top:12px; }
     @media(max-width:800px) { .grid{grid-template-columns:repeat(2,minmax(0,1fr));}.section{grid-template-columns:1fr;}header{align-items:flex-start;flex-direction:column}.auth{width:100%}input{flex:1;max-width:none;} }
     @media(max-width:420px) { .wrap{padding:20px 13px 40px}.metric{padding:14px}.metric .value{font-size:22px;} }
   </style>
@@ -78,6 +85,19 @@
     <div class="panel"><h2>Connected systems</h2><div class="connectors" id="connectors"><div class="muted">Connect to inspect integration readiness.</div></div></div>
     <div class="panel"><h2>Approval queue</h2><div class="list" id="approvals"><div class="muted">No approval data loaded.</div></div></div>
   </section>
+  <section class="section">
+    <div class="panel">
+      <h2>Owner notifications</h2>
+      <div class="notification-line" id="email-notification-status">Email: checking configuration…</div>
+      <div class="notification-line" id="push-notification-status">Android push: checking configuration…</div>
+      <button class="notification-button" id="push-toggle" disabled>Push setup unavailable</button>
+      <div class="notification-help">On Android, open this dashboard in Chrome and use the browser menu to install/add it to your home screen. Enable notifications here only on your own device.</div>
+    </div>
+    <div class="panel">
+      <h2>Recent notification deliveries</h2>
+      <div class="list" id="notification-deliveries"><div class="muted">Connect to inspect delivery status.</div></div>
+    </div>
+  </section>
   <div class="footer">Commerce Control Agent · Phase 1 foundation · Financial actions and advertising spend remain approval-gated.</div>
 </div>
 
@@ -112,11 +132,25 @@
     return entries.map(([currency, amount]) => currency + " " + Number(amount).toLocaleString(undefined, {minimumFractionDigits:2,maximumFractionDigits:2})).join(" · ");
   }
 
+  let notificationConfig = null;
+  let activePushSubscription = null;
+
+  function base64UrlToUint8Array(value) {
+    const padding = "=".repeat((4 - value.length % 4) % 4);
+    const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const raw = atob(base64);
+    const output = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) output[i] = raw.charCodeAt(i);
+    return output;
+  }
+
   async function refresh() {
-    const [summary, events, alerts, connectors, approvals] = await Promise.all([
+    const [summary, events, alerts, connectors, approvals, notificationStatus, config] = await Promise.all([
       api("/api/summary"), api("/api/events?limit=12"), api("/api/alerts?limit=10"),
-      api("/api/connectors"), api("/api/approvals")
+      api("/api/connectors"), api("/api/approvals"),
+      api("/api/notifications/status"), api("/api/notifications/config")
     ]);
+    notificationConfig = config;
     $("payments").textContent = summary.successful_payments_count;
     $("gross").textContent = money(summary.gross_payments_by_currency);
     $("alerts-count").textContent = summary.open_alerts;
@@ -180,8 +214,86 @@
       item.append(node("div", approval.action_type + " · " + approval.status, "small"));
       $("approvals").append(item);
     });
+
+    $("email-notification-status").replaceChildren(
+      node("strong", "Email alerts: "),
+      document.createTextNode(config.email_enabled
+        ? "Ready — new alerts will be emailed to the configured owner inbox."
+        : "Waiting for the retail brand's verified sender, Resend API key and owner inbox.")
+    );
+
+    let deviceMessage = "VAPID keys are not configured yet.";
+    activePushSubscription = null;
+    if (config.push_enabled && "serviceWorker" in navigator && "Notification" in window) {
+      try {
+        const registration = await navigator.serviceWorker.register("/sw.js");
+        activePushSubscription = await registration.pushManager.getSubscription();
+        if (Notification.permission === "denied") {
+          deviceMessage = "Browser permission is blocked. Allow notifications in Chrome site settings.";
+        } else if (activePushSubscription) {
+          deviceMessage = "This device is registered and can receive owner alerts.";
+        } else {
+          deviceMessage = "VAPID is ready. Enable notifications on this device.";
+        }
+      } catch (_) {
+        deviceMessage = "Push could not start in this browser. Use HTTPS and a supported browser.";
+      }
+    } else if (config.push_enabled) {
+      deviceMessage = "This browser does not support service-worker push notifications.";
+    }
+    $("push-notification-status").replaceChildren(
+      node("strong", "Android/browser push: "),
+      document.createTextNode(deviceMessage + " Registered devices: " + notificationStatus.push_devices + ".")
+    );
+    const pushButton = $("push-toggle");
+    pushButton.disabled = !config.push_enabled || !("serviceWorker" in navigator) || !("Notification" in window);
+    pushButton.textContent = activePushSubscription ? "Disable push on this device" :
+      (Notification.permission === "denied" ? "Change browser permission" : "Enable push on this device");
+
+    $("notification-deliveries").replaceChildren();
+    if (!notificationStatus.recent_deliveries.length) {
+      $("notification-deliveries").append(node("div", "No notification delivery attempts yet.", "muted"));
+    } else {
+      notificationStatus.recent_deliveries.slice(0, 6).forEach(delivery => {
+        const item = node("div", "");
+        item.className = "item";
+        item.append(node("strong", delivery.channel.toUpperCase() + " · " + delivery.status));
+        if (delivery.error) item.append(node("div", delivery.error, "small"));
+        if (delivery.created_at) item.append(node("div", delivery.created_at, "small"));
+        $("notification-deliveries").append(item);
+      });
+    }
     $("connection").textContent = "Connected · " + summary.environment;
   }
+
+  $("push-toggle").addEventListener("click", async () => {
+    try {
+      if (!notificationConfig || !notificationConfig.push_enabled) throw new Error("VAPID push is not configured yet.");
+      const registration = await navigator.serviceWorker.register("/sw.js");
+      let subscription = await registration.pushManager.getSubscription();
+      if (subscription) {
+        await api("/api/push/unsubscribe", {
+          method: "POST",
+          body: JSON.stringify({endpoint: subscription.endpoint})
+        });
+        await subscription.unsubscribe();
+      } else {
+        const permission = await Notification.requestPermission();
+        if (permission !== "granted") throw new Error("Notification permission was not granted.");
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: base64UrlToUint8Array(notificationConfig.push_public_key)
+        });
+        await api("/api/push/subscribe", {
+          method: "POST",
+          body: JSON.stringify(subscription.toJSON())
+        });
+      }
+      await refresh();
+    } catch (error) {
+      alert(error.message || "Push setup failed. Check browser permission and try again.");
+    }
+  });
 
   $("connect").addEventListener("click", async () => {
     sessionStorage.setItem("commerceDashboardToken", tokenField.value.trim());
